@@ -3,6 +3,7 @@ import pyarrow.parquet as pq
 import numpy as np
 import sqlite3
 import os
+from itertools import chain
 
 db_filepath = './db/KCD3item.db'
 
@@ -27,59 +28,102 @@ def find_item(item_name):
     '''
     
     # 1. Check and return item id from name
-    item_id = pd.read_sql(f"SELECT itemId FROM Item WHERE EXISTS (SELECT * FROM Item WHERE name LIKE '{item_name}')", con = connectobj)
+    item_id = pd.read_sql(f"SELECT itemId FROM Item WHERE name == '{item_name}' AND tierId IS NOT NULL", con = connectobj)
     
     # 2. If nothing found, check if parent name exists
-    if not item_id:
-        parent_item_id = pd.read_sql(f"SELECT parentItemId FROM Item WHERE EXISTS (SELECT parentItemId FROM Item WHERE name LIKE '{item_name}'", con = connectobj)
-    
+    if item_id.empty:
+        parent_item_id = pd.read_sql(f"SELECT parentItemId FROM ParentItem WHERE name == '{item_name}'", con = connectobj)
+        
     # 3. If still nothing found, raise error
-    if not parent_item_id:
-        raise ValueError("No items or parent items found, check your spelling!")
-    
+        if parent_item_id.empty:
+            raise ValueError("No items or parent items found, check your spelling!")
+        
     # 4. If only parent item exists, return it and all sub-items
-    elif parent_item_id:
-        parent_item_name = item_name
-        item_ids   = pd.read_sql(f"SELECT itemId FROM Item WHERE parentItemId IN ({parent_item_id})", con = connectobj)
-        item_names = pd.read_sql(f"SELECT name FROM item WHERE parentItemId IN ({parent_item_id})", con = connectobj)
-        return f'ParentItem:{parent_item_name}; ParentId:{parent_item_id}; ItemNames:{item_names};ItemIds:{item_ids}'
-    
+        else:
+            parent_item_name = item_name
+            parent_list_query = 'SELECT itemId FROM Item WHERE parentItemId IN ({0})'.format(', '.join('?' for _ in parent_item_id['parentItemId'].values.tolist()))
+            cursorobj.execute(parent_list_query, parent_item_id['parentItemId'].values.tolist())
+            item_ids = cursorobj.fetchall()
+            
+            parent_list_query = 'SELECT name FROM Item WHERE parentItemId IN ({0})'.format(', '.join('?' for _ in parent_item_id['parentItemId'].values.tolist()))
+            cursorobj.execute(parent_list_query, parent_item_id['parentItemId'].values.tolist())
+            item_names = cursorobj.fetchall()
+            
+            return f'ParentItem:{parent_item_name}; ParentId:{parent_item_id}; ItemNames:{item_names}; ItemIds:{item_ids}'
     # 5. Otherwise return the item id
     else:
-        return f'Item:{item_name}; ItemId:{item_id}'
+        return f'Item:{item_name}; ItemId:{item_id['itemId'].values.tolist()}'
 
-def read_item(item_ids):
+def read_item(item_id):
     '''
-    Reads item ids and returns placement information about them as a dict
+    Reads an item id and returns placement information about them as a dict
     '''
     
     item_info = {}
     
-    for item_id in item_ids:
     # 1. Reference ids
-        category_id    = pd.read_sql(f"SELECT categoryId FROM Item WHERE itemId IN ({item_id})", con = connectobj)
-        material_id    = pd.read_sql(f"SELECT materialId FROM Item WHERE itemId IN ({item_id})", con = connectobj)
-        coverage_id    = pd.read_sql(f"SELECT coverageId FROM Item WHERE itemId in ({item_id})", con = connectobj)
-        tier_id        = pd.read_sql(f"SELECT tierId FROM Item WHERE itemId in ({item_id})", con = connectobj)
-        
-    # 2. Ids from reference ids
-        category_name  = pd.read_sql(f"SELECT name FROM Category WHERE itemId in ({category_id})", con = connectobj)
-        
-    # 3. Secondary References
-        covered_parts  = pd.read_sql(f"SELECT bodyPart FROM ItemCoverage WHERE coverageId in ({coverage_id})", con = connectobj)
-        colour_id      = pd.read_sql(f"SELECT colourId FROM MaterialColour WHERE materialId in ({material_id})", con = connectobj)
-        material_name  = pd.read_sql(f"SELECT name FROM Material WHERE materialId in ({material_id})", con = connectobj)
-        tier_name      = pd.read_sql(f"SELECT name FROM DesignTier WHERE tierId in ({tier_id})", con = connectobj)
-        
-    # 4. Tertiary References
-        colour_names   = pd.read_sql(f"SELECT name FROM Colour WHERE colourId in ({colour_id})", con = connectobj)
-        
-    # 5. Immediate ids
-        canCoA         = pd.read_sql(f"SELECT canCoatOfArms FROM Item WHERE itemId in ({item_id})", con = connectobj)
-        canAventail    = pd.read_sql(f"SELECT canAventail FROM Item WHERE itemId in ({item_id})", con = connectobj)
-        
-        item_info.update({'Category': category_name, 'CanCoA': canCoA, 'CanAven': canAventail,'Tier': tier_name, 'Material': material_name, 'AvailableColours': colour_names, 'CoveredParts': covered_parts})
     
+    category_id_query = 'SELECT categoryId FROM Item WHERE itemId == ?'
+    cursorobj.execute(category_id_query, (item_id,))
+    category_id    = cursorobj.fetchone()
+    
+    material_id_query = 'SELECT materialId FROM Item WHERE itemId == ?'
+    cursorobj.execute(material_id_query, (item_id,))
+    material_id    = cursorobj.fetchone()
+    
+    coverage_id_query = 'SELECT coverageId FROM Item WHERE itemId == ?'
+    cursorobj.execute(coverage_id_query, (item_id,))
+    coverage_id    = cursorobj.fetchone()
+    
+    tier_id_query = 'SELECT tierId FROM Item WHERE itemId == ?'
+    cursorobj.execute(tier_id_query, (item_id,))
+    tier_id        = cursorobj.fetchone()
+    
+    # 2. Ids from reference ids
+    category_name_query = 'SELECT name FROM Category WHERE categoryId == ?'
+    cursorobj.execute(category_name_query, category_id)
+    category_name  = cursorobj.fetchone()
+    
+    coverage_name_query = 'SELECT coverageName FROM ItemCoverage WHERE coverageId == ?'
+    cursorobj.execute(coverage_name_query, coverage_id)
+    coverage_name  = cursorobj.fetchone()
+    
+    # 3. Secondary References
+    covered_part_ids_query = 'SELECT bodyPartId FROM ItemCoverage WHERE coverageId == ?'
+    cursorobj.execute(covered_part_ids_query, coverage_id)
+    covered_part_ids  = cursorobj.fetchall()
+    covered_part_ids = list(chain(*covered_part_ids))
+    
+    colour_ids_query = 'SELECT colourId FROM MaterialColour WHERE materialId == ?'
+    cursorobj.execute(colour_ids_query, material_id)
+    colour_ids     = cursorobj.fetchall()
+    
+    material_name_query = 'SELECT name FROM Material WHERE materialId == ?'
+    cursorobj.execute(material_name_query, material_id)
+    material_name  = cursorobj.fetchone()
+    
+    tier_name_query = 'SELECT name FROM DesignTier WHERE tierId == ?'
+    cursorobj.execute(tier_name_query, tier_id)
+    tier_name      = cursorobj.fetchone()
+    
+    # 4. Tertiary References
+    colour_ids = list(chain(*colour_ids))
+    colour_names_query = 'SELECT name FROM Colour WHERE colourId IN ({0})'.format(', '.join('?' for _ in colour_ids))
+    cursorobj.execute(colour_names_query, colour_ids)
+    colour_names   = cursorobj.fetchall()
+    colour_names = list(map(lambda x: ''.join(x), colour_names))
+    
+    # 5. Immediate ids
+    canCoA_query = 'SELECT canCoatOfArms FROM Item WHERE itemId == ?'
+    cursorobj.execute(canCoA_query, (item_id,))
+    canCoA      = cursorobj.fetchone()
+    
+    canAventail_query = 'SELECT canAventail FROM Item WHERE itemId == ?'
+    cursorobj.execute(canAventail_query, (item_id,))
+    canAventail      = cursorobj.fetchone()
+    
+    item_info.update({'Category': category_name[0], 'CanCoA': canCoA[0], 'CanAven': canAventail[0], 'Coverage': coverage_name[0], 'Tier': tier_name[0], 'Material': material_name[0], 'AvailableColours': colour_names, 'CoveredPartIds': covered_part_ids})
+
     return item_info
 
 def add_item(item_stats):

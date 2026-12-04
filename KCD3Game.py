@@ -6,18 +6,19 @@ from readDB import *
 
 
 
-def read_items(tablepath, category, item):
-    
-    items = pd.read_parquet(tablepath, engine='pyarrow')
-    
-    item_id = 
+
     
 def main():
-    
+    x = 1
+    while x:
+        item_name = str(input("Item Name:"))
+        print(find_item(item_name))
+        item_id = int(input("Item Id:"))
+        print(read_item(item_id))
     itemTablePath = './db/itemUID.parquet'
     
     current_items = np.zeros(shape=(4,6))
-    print(current_items)
+    # print(current_items)
 
 main()
 
