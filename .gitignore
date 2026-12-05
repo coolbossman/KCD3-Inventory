@@ -4,8 +4,6 @@
 !/.github/workflows/*.yml
 __**/
 *.png
-*.jpg
-*.svg
 inventory-gui/
 build/
 dist/
