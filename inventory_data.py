@@ -1,9 +1,10 @@
 import sqlite3
 from pathlib import Path
 
+from app_paths import APP_DIRECTORY
 
-DATABASE_PATH = Path(__file__).resolve().parent / "db" / "KCD3item.db"
-STATS_PATH = Path(__file__).resolve().parent / "db" / "itemUID.parquet"
+DATABASE_PATH = APP_DIRECTORY / "db" / "KCD3item.db"
+STATS_PATH = APP_DIRECTORY / "db" / "itemUID.parquet"
 STAT_COLUMNS = (
     "price",
     "durability",

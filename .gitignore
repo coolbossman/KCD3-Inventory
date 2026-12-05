@@ -4,3 +4,6 @@ __**/
 *.jpg
 *.svg
 inventory-gui/
+build/
+dist/
+*.spec

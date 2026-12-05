@@ -1,4 +1,4 @@
-# KCD Armour & Clothing – relational database
+í# KCD Armour & Clothing – relational database
 
 ## Running the wardrobe GUI
 
@@ -36,8 +36,27 @@ red when lower, and neutral when unchanged compared with the item currently
 equipped in that same layer. If no item is equipped in that layer, the comparison
 shows `0.0`.
 
-Quality uses a bronze-to-gold colour scale. Colour swatches are approximations
-based on the colour names; the database does not store RGB values.
+The quality selector uses a bronze-to-gold colour scale. Expanded colour variants
+are tinted using the colour names; catalogue rows are not coloured by quality, and
+the Colour column shows the name without a swatch. These tints are approximations
+because the database does not store RGB values.
+
+## Building a Windows distribution
+
+On Windows, install Python and run these commands from the project folder:
+
+```powershell
+python -m pip install -r requirements-build.txt
+.\build_windows.ps1
+```
+
+The script creates `dist/KCD3Wardrobe/` as a one-folder application. Distribute
+the entire folder, including `KCD3Wardrobe.exe`, `_internal/`, `db/`, `icons/`,
+and `outfits/`; do not distribute the executable by itself. The app reads its
+database and icons from folders beside the executable, so they can be replaced
+without rebuilding. Outfit JSON files in `outfits/` can be loaded through the
+app's **Load from file…** dialog. Build the Windows executable on Windows;
+PyInstaller does not cross-compile Windows executables from Linux.
 
 The five **Outfit** buttons switch between independent armour, weapon, and belt
 loadouts in the editor. Use **Save to file…** and **Load from file…** to export or

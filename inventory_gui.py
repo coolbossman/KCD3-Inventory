@@ -8,6 +8,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageColor, ImageDraw, ImageOps, ImageTk
 
+from app_paths import APP_DIRECTORY
 from inventory_data import (
     DATABASE_PATH,
     search_items,
@@ -21,7 +22,7 @@ from weapon_belt import (
 GRID_ROWS = 7
 GRID_COLUMNS = 3
 ICON_SIZE = 64
-ICON_DIRECTORY = Path(__file__).resolve().parent / "icons"
+ICON_DIRECTORY = APP_DIRECTORY / "icons"
 ICON_PLACEHOLDER_COLOUR = "#2b3033"
 QUALITY_COLOURS = {
     1: "#9b6a3e",
@@ -30,7 +31,7 @@ QUALITY_COLOURS = {
     4: "#dfbf5b",
     5: "#f2dc78",
 }
-QUALITY_ROW_COLOURS = {
+QUALITY_COMBO_COLOURS = {
     1: "#30271f",
     2: "#383020",
     3: "#403921",
@@ -91,6 +92,7 @@ COLOUR_SWATCHES = {
     "drab": "#967117",
     "federal blue": "#2c3e50",
     "flint": "#6f6a61",
+    "forest green": "#228b22",
     "griege": "#bdb6a3",
     "mustard": "#ffdb58",
     "myrtle": "#21421e",
@@ -105,10 +107,13 @@ COLOUR_SWATCHES = {
     "warm gray": "#978b82",
     "bronze": "#cd7f32",
     "dark brown": "#654321",
+    "dark slate blue": "#483d8b",
     "midnight": "#191970",
+    "olive drab": "#6b8e23",
     "peanut": "#795c34",
     "sepia": "#704214",
     "dusty rose": "#dcae96",
+    "saddle brown": "#8b4513",
     "cobalt blue": "#0047ab",
 }
 GOTHIC_FONT_PREFERENCES = (
@@ -331,12 +336,12 @@ class InventoryApp:
         for quality_id, colour in QUALITY_COLOURS.items():
             style.configure(
                 f"Quality{quality_id}.TCombobox",
-                fieldbackground=QUALITY_ROW_COLOURS[quality_id],
+                fieldbackground=QUALITY_COMBO_COLOURS[quality_id],
                 foreground=colour,
             )
             style.map(
                 f"Quality{quality_id}.TCombobox",
-                fieldbackground=[("readonly", QUALITY_ROW_COLOURS[quality_id])],
+                fieldbackground=[("readonly", QUALITY_COMBO_COLOURS[quality_id])],
                 foreground=[("readonly", colour)],
             )
         style.configure(
@@ -506,12 +511,6 @@ class InventoryApp:
                 anchor="w"
                 if column in ("material", "quality", "thickness", "colour")
                 else "e",
-            )
-        for quality_id, colour in QUALITY_ROW_COLOURS.items():
-            self.item_tree.tag_configure(
-                f"quality-{quality_id}",
-                background=colour,
-                foreground=TEXT,
             )
         self.item_tree.tag_configure(
             "category",
@@ -934,7 +933,6 @@ class InventoryApp:
                 self.catalog_sort_values[item["item_id"]] = (
                     self._catalog_sort_values(item, variant)
                 )
-                quality_id = variant["quality_id"] if variant is not None else None
                 self.item_tree.insert(
                     category_iid,
                     "end",
@@ -946,11 +944,6 @@ class InventoryApp:
                         variant.get("item_uid") if variant is not None else None,
                     ),
                     values=self._catalog_display_values(item, variant),
-                    tags=(
-                        (f"quality-{quality_id}",)
-                        if quality_id is not None
-                        else ()
-                    ),
                 )
                 if self.variants_by_item.get(item["item_id"]):
                     self.item_tree.insert(
@@ -1066,6 +1059,7 @@ class InventoryApp:
                     variant.get("item_uid"),
                 ),
                 values=display_values,
+                tags=(self._catalog_colour_tag(colour_id),),
             )
 
     def _on_equipped_item_selected(self, *_):
@@ -1135,7 +1129,7 @@ class InventoryApp:
             item["material"],
             self.lookup_names["quality"][variant["quality_id"]],
             self.lookup_names["thickness"][variant["thickness_id"]],
-            f"■ {self.lookup_names['colour'][variant['colour_id']]}",
+            self.lookup_names["colour"][variant["colour_id"]],
             self._format_stat(variant["massKg"], 2),
             self._format_stat(variant["durability"], 1),
             self._format_stat(variant["price"], 1),
@@ -1153,6 +1147,19 @@ class InventoryApp:
             return "#{:02x}{:02x}{:02x}".format(*rgb[:3])
         except ValueError:
             return "#777777"
+
+    def _catalog_colour_tag(self, colour_id):
+        colour = self._colour_hex(colour_id)
+        red, green, blue = ImageColor.getrgb(colour)
+        brightness = (red * 299 + green * 587 + blue * 114) / 1000
+        foreground = BACKGROUND if brightness > 145 else TEXT
+        tag = f"variant-colour-{colour_id}"
+        self.item_tree.tag_configure(
+            tag,
+            background=colour,
+            foreground=foreground,
+        )
+        return tag
 
     def _refresh_variant_visuals(self):
         variant = self.selected_variant
@@ -1407,11 +1414,6 @@ class InventoryApp:
             str(item_id),
             image=icon,
             values=self._catalog_display_values(item, variant),
-            tags=(
-                (f"quality-{variant['quality_id']}",)
-                if variant is not None
-                else ()
-            ),
         )
         selected = self.item_tree.selection()
         if (
