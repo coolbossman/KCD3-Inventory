@@ -27,32 +27,54 @@ def find_item(item_name):
     Reads item name and returns the names and item ids as a string
     '''
     
-    # 1. Check and return item id from name
-    item_id = pd.read_sql(f"SELECT itemId FROM Item WHERE name == '{item_name}' AND tierId IS NOT NULL", con = connectobj)
+    # 1. Check and return parent id from name
+    parent_id_query = "SELECT parentItemId FROM ParentItem WHERE name LIKE '%' || ? || '%'"
+    cursorobj.execute(parent_id_query, (item_name,))
+    parent_id = cursorobj.fetchall()
     
-    # 2. If nothing found, check if parent name exists
-    if item_id.empty:
-        parent_item_id = pd.read_sql(f"SELECT parentItemId FROM ParentItem WHERE name == '{item_name}'", con = connectobj)
-        
+    # 2. If nothing found, check if sub item name exists
+    if not parent_id:
+        item_id_query = "SELECT itemId FROM Item WHERE name LIKE '%' || ? || '%'"
+        cursorobj.execute(item_id_query, (item_name,))
+        item_id = cursorobj.fetchall()
+    
     # 3. If still nothing found, raise error
-        if parent_item_id.empty:
+        if not item_id:
             raise ValueError("No items or parent items found, check your spelling!")
         
-    # 4. If only parent item exists, return it and all sub-items
+    # 4. If only sub item exists, return it and parent item
         else:
-            parent_item_name = item_name
-            parent_list_query = 'SELECT itemId FROM Item WHERE parentItemId IN ({0})'.format(', '.join('?' for _ in parent_item_id['parentItemId'].values.tolist()))
-            cursorobj.execute(parent_list_query, parent_item_id['parentItemId'].values.tolist())
-            item_ids = cursorobj.fetchall()
+            item_id = list(chain(*item_id))
+            parent_id_query = "SELECT parentItemId FROM Item WHERE itemId IN ({0})".format(', '.join('?' for _ in item_id))
+            cursorobj.execute(parent_id_query, item_id)
+            parent_ids = cursorobj.fetchall()
+            parent_ids = list(chain(*parent_ids))
+            parent_name_query = "SELECT name FROM ParentItem WHERE parentItemId IN ({0})".format(', '.join('?' for _ in parent_ids))
+            cursorobj.execute(parent_name_query, parent_ids)
+            parent_names = cursorobj.fetchall()
             
-            parent_list_query = 'SELECT name FROM Item WHERE parentItemId IN ({0})'.format(', '.join('?' for _ in parent_item_id['parentItemId'].values.tolist()))
-            cursorobj.execute(parent_list_query, parent_item_id['parentItemId'].values.tolist())
-            item_names = cursorobj.fetchall()
-            
-            return f'ParentItem:{parent_item_name}; ParentId:{parent_item_id}; ItemNames:{item_names}; ItemIds:{item_ids}'
-    # 5. Otherwise return the item id
+            return f'ParentItem(s)-Item:{list(chain(*parent_names))}-{item_name}; ParentId(s):{parent_ids}; ItemId:{item_id}'
+    
+    # 5. If one parent item found, return it and sub items
+    elif len(parent_id) == 1:
+        parent_id_query = "SELECT parentItemId FROM Item WHERE itemId IN ({0})".format(', '.join('?' for _ in item_id))
+        cursorobj.execute(parent_id_query, item_id)
+        parent_ids = cursorobj.fetchall()
+        parent_ids = list(chain(*parent_ids))
+        parent_name_query = "SELECT name FROM ParentItem WHERE parentItemId IN ({0})".format(', '.join('?' for _ in parent_ids))
+        cursorobj.execute(parent_name_query, parent_ids)
+        parent_names = cursorobj.fetchall()
+        
+        return f'ParentItem(s)-Item:{list(chain(*parent_names))}-{item_name}; ParentId(s):{parent_ids}; ItemId:{item_id}'
+    
+    # 6. If mulitple parent items found, return them
     else:
-        return f'Item:{item_name}; ItemId:{item_id['itemId'].values.tolist()}'
+        parent_ids = list(chain(*parent_id))
+        parent_names_query = "SELECT name FROM ParentItem WHERE parentItemId IN ({0})".format(', '.join('?' for _ in parent_ids))
+        cursorobj.execute(parent_names_query, parent_ids)
+        parent_names = cursorobj.fetchall()
+        
+        return f'ParentItems:{list(chain(*parent_names))}; ParentIds:{parent_ids}'
 
 def read_item(item_id):
     '''

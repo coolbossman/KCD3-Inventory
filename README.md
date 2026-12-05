@@ -1,4 +1,4 @@
-## KCD Armour & Clothing – relational database (v4)
+í## KCD Armour & Clothing – relational database (v4)
 
 ### How to use
 Each sheet is one table. Dark-grey headers = data you edit. Mid-grey headers / light-grey cells = formulas. Blue text = a hand-set value or estimate you can change.
