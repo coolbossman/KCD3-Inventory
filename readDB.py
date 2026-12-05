@@ -254,6 +254,7 @@ def recreate_stats_table():
                 'price', 'durability', 'massKg', 'stabDef', 'slashDef', 'bludgeonDef']]
 
 
-    itemUID.to_parquet('./KCD3/itemUID.parquet', engine='pyarrow')
+    stats_path = os.path.join(os.path.dirname(__file__), 'db', 'itemUID.parquet')
+    itemUID.to_parquet(stats_path, engine='pyarrow')
 
 
