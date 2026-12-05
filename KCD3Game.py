@@ -16,7 +16,8 @@ def main():
         messagebox.showerror(
             "Could not load wardrobe data",
             f"{error}\n\nRegenerate the item stats with "
-            "`recreate_stats_table()` in readDB.py.",
+            "`recreate_stats_table()` in readDB.py and install pandas, "
+            "PyArrow, and Pillow.",
             parent=root,
         )
         root.destroy()

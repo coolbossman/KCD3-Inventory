@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "name": "Outfit 1",
+  "armour": [
+    {
+      "item_id": 1,
+      "quality_id": 4,
+      "thickness_id": 1,
+      "colour_id": 1,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 9,
+      "quality_id": 4,
+      "thickness_id": 7,
+      "colour_id": 6,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 33,
+      "quality_id": 4,
+      "thickness_id": 1,
+      "colour_id": 1,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 40,
+      "quality_id": 4,
+      "thickness_id": 1,
+      "colour_id": 1,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 46,
+      "quality_id": 4,
+      "thickness_id": 1,
+      "colour_id": 6,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 49,
+      "quality_id": 4,
+      "thickness_id": 7,
+      "colour_id": 6,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 82,
+      "quality_id": 4,
+      "thickness_id": 1,
+      "colour_id": 1,
+      "dependent_parent_item_id": null
+    },
+    {
+      "item_id": 102,
+      "quality_id": 4,
+      "thickness_id": 7,
+      "colour_id": 6,
+      "dependent_parent_item_id": null
+    }
+  ],
+  "weapon_belt": {}
+}

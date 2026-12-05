@@ -152,6 +152,7 @@ def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
 
     frame = pd.read_parquet(parquet_path)
     required_columns = {
+        "itemUid",
         "itemId",
         "qualityId",
         "thicknessId",
@@ -181,6 +182,7 @@ def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
     variants_by_item = {}
     for row in frame.to_dict(orient="records"):
         variant = {
+            "item_uid": str(row["itemUid"]),
             "quality_id": int(row["qualityId"]),
             "thickness_id": int(row["thicknessId"]),
             "colour_id": int(row["colourId"]),
