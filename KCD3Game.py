@@ -2,6 +2,7 @@ import sqlite3
 import tkinter as tk
 from tkinter import messagebox
 
+from app_paths import IS_FROZEN
 from inventory_data import load_body_parts, load_item_stats
 from inventory_gui import InventoryApp
 
@@ -13,11 +14,16 @@ def main():
         variants_by_item, lookup_names = load_item_stats()
         InventoryApp(root, body_parts, variants_by_item, lookup_names)
     except (ImportError, OSError, sqlite3.Error, ValueError) as error:
+        instructions = (
+            "Ensure the distribution contains db/KCD3item.db and "
+            "db/itemUID.json.gz."
+            if IS_FROZEN
+            else "Regenerate the item stats with `recreate_stats_table()` in "
+            "readDB.py and install PyArrow and Pillow."
+        )
         messagebox.showerror(
             "Could not load wardrobe data",
-            f"{error}\n\nRegenerate the item stats with "
-            "`recreate_stats_table()` in readDB.py and install pandas, "
-            "PyArrow, and Pillow.",
+            f"{error}\n\n{instructions}",
             parent=root,
         )
         root.destroy()

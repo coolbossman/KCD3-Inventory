@@ -60,13 +60,16 @@ The script creates a one-folder application and an archive under `dist/`:
   `dist/KCD3Wardrobe-linux.tar.gz`.
 
 Distribute the whole archive, not just the executable. It includes PyInstaller's
-`_internal/` runtime folder plus `db/`, `icons/`, and `outfits/`. The app reads its
-database and icons from folders beside the executable, so they can be replaced
-without rebuilding. Outfit JSON files in `outfits/` can be loaded through the
-app's **Load from file…** dialog. Linux builds should be made on an Ubuntu
-version no newer than the target system because Linux binaries depend on the
-system's glibc version. The CI Linux archive is built on Ubuntu 22.04 for
-x86-64; use a compatible glibc version or a newer Linux distribution.
+`_internal/` runtime folder plus `db/`, `icons/`, and `outfits/`. The packaged
+stats cache is a compressed JSON export of `db/itemUID.parquet`, so the
+application bundle does not include pandas or PyArrow. Only the organized
+subfolders of `icons/` are included; icons directly under `icons/` are omitted.
+The app reads the database, stats cache, and icons from folders beside the
+executable. Outfit JSON files in `outfits/` can be loaded through the app's
+**Load from file…** dialog. Linux builds should be made on an Ubuntu version no
+newer than the target system because Linux binaries depend on the system's glibc
+version. The CI Linux archive is built on Ubuntu 22.04 for x86-64; use a
+compatible glibc version or a newer Linux distribution.
 
 The **Build desktop distributions** GitHub Actions workflow builds both
 platforms. Run it manually from the Actions tab or push a version tag such as
@@ -102,9 +105,10 @@ offer Faulds, Culets, and Tassets; helmets and spaulders offer related items whe
 available. Dependent items can also be selected from their body slot once their
 parent is equipped. Removing a parent removes its attached dependents.
 
-The GUI reads `db/KCD3item.db` and `db/itemUID.parquet`. To generate or refresh the
-stats parquet from this project folder, run
+The source GUI reads `db/KCD3item.db` and `db/itemUID.parquet`. To generate or
+refresh the stats parquet from this project folder, run
 `python -c "from readDB import recreate_stats_table; recreate_stats_table()"`.
-The GUI and generator require an environment with pandas, PyArrow, and Pillow
-installed. Outfit slots are held in memory and reset when the app closes; save
+The source GUI requires PyArrow and Pillow; the stats generator additionally
+requires pandas. These build dependencies are not needed to run the packaged
+application. Outfit slots are held in memory and reset when the app closes; save
 them to JSON to keep them between runs.

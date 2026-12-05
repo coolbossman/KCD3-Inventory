@@ -1,14 +1,91 @@
+import gzip
+import json
+import math
 import platform
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
+from inventory_data import (
+    PACKAGED_STATS_PATH,
+    PACKAGED_STATS_VERSION,
+    STAT_COLUMNS,
+)
 
 ROOT_DIRECTORY = Path(__file__).resolve().parent
 APP_NAME = "KCD3Wardrobe"
-DATA_DIRECTORIES = ("icons", "outfits")
-DATABASE_FILES = ("KCD3item.db", "itemUID.parquet")
+DATA_DIRECTORIES = ("outfits",)
+DATABASE_FILENAME = "KCD3item.db"
+PARQUET_FILENAME = "itemUID.parquet"
+PACKAGED_COLUMNS = (
+    "itemUid",
+    "itemId",
+    "qualityId",
+    "thicknessId",
+    "colourId",
+    *STAT_COLUMNS,
+)
+
+
+def create_packaged_stats_cache(source_path, cache_path):
+    import pyarrow.parquet as parquet
+
+    table = parquet.read_table(source_path)
+    missing_columns = set(PACKAGED_COLUMNS).difference(table.column_names)
+    if missing_columns:
+        raise ValueError(
+            "Item stats parquet is missing columns: "
+            + ", ".join(sorted(missing_columns))
+        )
+
+    rows = table.select(PACKAGED_COLUMNS).to_pylist()
+    for row in rows:
+        row["itemUid"] = str(row["itemUid"])
+        for column in ("itemId", "qualityId", "thicknessId", "colourId"):
+            row[column] = int(row[column])
+        for column in STAT_COLUMNS:
+            value = row[column]
+            row[column] = (
+                float(value)
+                if value is not None and math.isfinite(float(value))
+                else None
+            )
+
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(
+        cache_path,
+        "wt",
+        encoding="utf-8",
+        compresslevel=9,
+    ) as cache_file:
+        json.dump(
+            {
+                "version": PACKAGED_STATS_VERSION,
+                "columns": PACKAGED_COLUMNS,
+                "rows": rows,
+            },
+            cache_file,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        )
+
+
+def copy_icon_subfolders(source_directory, destination_directory):
+    icon_folders = [path for path in source_directory.iterdir() if path.is_dir()]
+    if not icon_folders:
+        raise FileNotFoundError(
+            f"No organized icon subfolders were found: {source_directory}"
+        )
+
+    destination_directory.mkdir(parents=True, exist_ok=True)
+    for icon_folder in icon_folders:
+        shutil.copytree(
+            icon_folder,
+            destination_directory / icon_folder.name,
+            dirs_exist_ok=True,
+        )
 
 
 def main():
@@ -54,9 +131,13 @@ def main():
         "--specpath",
         str(spec_directory),
         "--collect-all",
+        "PIL",
+        "--exclude-module",
         "pandas",
-        "--collect-all",
+        "--exclude-module",
         "pyarrow",
+        "--exclude-module",
+        "numpy",
         str(ROOT_DIRECTORY / "KCD3Game.py"),
     ]
     subprocess.run(command, cwd=ROOT_DIRECTORY, check=True)
@@ -72,18 +153,37 @@ def main():
         raise FileNotFoundError(
             f"PyInstaller did not create the expected executable: {executable_path}"
         )
+    with executable_path.open("rb") as executable:
+        signature = executable.read(4)
+    if platform_name == "windows" and signature[:2] != b"MZ":
+        raise RuntimeError(f"Not a Windows executable: {executable_path}")
+    if platform_name == "linux" and signature != b"\x7fELF":
+        raise RuntimeError(f"Not a Linux executable: {executable_path}")
+    if platform_name == "windows" and list(package_directory.rglob("*.so*")):
+        raise RuntimeError(
+            f"Linux shared libraries were found in the Windows build: "
+            f"{package_directory}"
+        )
 
     database_directory = ROOT_DIRECTORY / "db"
     package_database_directory = package_directory / "db"
     package_database_directory.mkdir(parents=True, exist_ok=True)
-    for filename in DATABASE_FILES:
-        source_file = database_directory / filename
-        if not source_file.is_file():
-            raise FileNotFoundError(
-                f"Required database file was not found: {source_file}"
-            )
-        shutil.copy2(source_file, package_database_directory / filename)
+    database_path = database_directory / DATABASE_FILENAME
+    if not database_path.is_file():
+        raise FileNotFoundError(
+            f"Required database file was not found: {database_path}"
+        )
+    shutil.copy2(database_path, package_database_directory / DATABASE_FILENAME)
 
+    parquet_path = database_directory / PARQUET_FILENAME
+    if not parquet_path.is_file():
+        raise FileNotFoundError(f"Item stats parquet not found: {parquet_path}")
+    create_packaged_stats_cache(
+        parquet_path,
+        package_database_directory / PACKAGED_STATS_PATH.name,
+    )
+
+    copy_icon_subfolders(ROOT_DIRECTORY / "icons", package_directory / "icons")
     for folder_name in DATA_DIRECTORIES:
         source_directory = ROOT_DIRECTORY / folder_name
         if not source_directory.is_dir():

@@ -1,10 +1,15 @@
+import gzip
+import json
+import math
 import sqlite3
 from pathlib import Path
 
-from app_paths import APP_DIRECTORY
+from app_paths import APP_DIRECTORY, IS_FROZEN
 
 DATABASE_PATH = APP_DIRECTORY / "db" / "KCD3item.db"
 STATS_PATH = APP_DIRECTORY / "db" / "itemUID.parquet"
+PACKAGED_STATS_PATH = APP_DIRECTORY / "db" / "itemUID.json.gz"
+PACKAGED_STATS_VERSION = 1
 STAT_COLUMNS = (
     "price",
     "durability",
@@ -145,25 +150,45 @@ def load_body_parts(database_path=DATABASE_PATH):
 
 
 def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
-    parquet_path = Path(parquet_path)
-    if not parquet_path.is_file():
-        raise FileNotFoundError(f"Item stats parquet not found: {parquet_path}")
-
-    import pandas as pd
-
-    frame = pd.read_parquet(parquet_path)
-    required_columns = {
+    required_columns = (
         "itemUid",
         "itemId",
         "qualityId",
         "thicknessId",
         "colourId",
         *STAT_COLUMNS,
-    }
-    missing_columns = required_columns.difference(frame.columns)
+    )
+    required_column_set = set(required_columns)
+
+    if IS_FROZEN:
+        if not PACKAGED_STATS_PATH.is_file():
+            raise FileNotFoundError(
+                f"Packaged item stats cache not found: {PACKAGED_STATS_PATH}"
+            )
+        with gzip.open(PACKAGED_STATS_PATH, "rt", encoding="utf-8") as stats_file:
+            cache = json.load(stats_file)
+        if (
+            not isinstance(cache, dict)
+            or cache.get("version") != PACKAGED_STATS_VERSION
+            or not isinstance(cache.get("columns"), list)
+            or not isinstance(cache.get("rows"), list)
+        ):
+            raise ValueError("The packaged item stats cache has an invalid format.")
+        missing_columns = required_column_set.difference(cache["columns"])
+        rows = cache["rows"]
+    else:
+        parquet_path = Path(parquet_path)
+        if not parquet_path.is_file():
+            raise FileNotFoundError(f"Item stats parquet not found: {parquet_path}")
+        import pyarrow.parquet as parquet
+
+        table = parquet.read_table(parquet_path)
+        missing_columns = required_column_set.difference(table.column_names)
+        rows = table.select(required_columns).to_pylist()
+
     if missing_columns:
         raise ValueError(
-            "Item stats parquet is missing columns: "
+            "Item stats data is missing columns: "
             + ", ".join(sorted(missing_columns))
         )
 
@@ -181,13 +206,20 @@ def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
         )
 
     variants_by_item = {}
-    for row in frame.to_dict(orient="records"):
+    for row in rows:
         variant = {
             "item_uid": str(row["itemUid"]),
             "quality_id": int(row["qualityId"]),
             "thickness_id": int(row["thicknessId"]),
             "colour_id": int(row["colourId"]),
-            **{column: float(row[column]) for column in STAT_COLUMNS},
+            **{
+                column: (
+                    float(row[column])
+                    if row[column] is not None
+                    else math.nan
+                )
+                for column in STAT_COLUMNS
+            },
         }
         variants_by_item.setdefault(int(row["itemId"]), []).append(variant)
 

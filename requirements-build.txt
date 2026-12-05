@@ -1,4 +1,3 @@
 Pillow
-pandas
 pyarrow
 pyinstaller
