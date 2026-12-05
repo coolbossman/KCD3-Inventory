@@ -41,22 +41,36 @@ are tinted using the colour names; catalogue rows are not coloured by quality, a
 the Colour column shows the name without a swatch. These tints are approximations
 because the database does not store RGB values.
 
-## Building a Windows distribution
+## Building Windows and Linux distributions
 
-On Windows, install Python and run these commands from the project folder:
+Build on the platform you want to distribute for; PyInstaller does not
+cross-compile between Windows and Linux. Use Python 3.12, install the build
+dependencies, and run the cross-platform build script:
 
-```powershell
+```sh
 python -m pip install -r requirements-build.txt
-.\build_windows.ps1
+python build.py
 ```
 
-The script creates `dist/KCD3Wardrobe/` as a one-folder application. Distribute
-the entire folder, including `KCD3Wardrobe.exe`, `_internal/`, `db/`, `icons/`,
-and `outfits/`; do not distribute the executable by itself. The app reads its
+The script creates a one-folder application and an archive under `dist/`:
+
+- Windows: `KCD3Wardrobe.exe` in `dist/KCD3Wardrobe/` and
+  `dist/KCD3Wardrobe-windows.zip`.
+- Linux: `KCD3Wardrobe` in `dist/KCD3Wardrobe/` and
+  `dist/KCD3Wardrobe-linux.tar.gz`.
+
+Distribute the whole archive, not just the executable. It includes PyInstaller's
+`_internal/` runtime folder plus `db/`, `icons/`, and `outfits/`. The app reads its
 database and icons from folders beside the executable, so they can be replaced
 without rebuilding. Outfit JSON files in `outfits/` can be loaded through the
-app's **Load from file…** dialog. Build the Windows executable on Windows;
-PyInstaller does not cross-compile Windows executables from Linux.
+app's **Load from file…** dialog. Linux builds should be made on an Ubuntu
+version no newer than the target system because Linux binaries depend on the
+system's glibc version. The CI Linux archive is built on Ubuntu 22.04 for
+x86-64; use a compatible glibc version or a newer Linux distribution.
+
+The **Build desktop distributions** GitHub Actions workflow builds both
+platforms. Run it manually from the Actions tab or push a version tag such as
+`v1.0.0`, then download the Windows and Linux artifacts from the workflow run.
 
 The five **Outfit** buttons switch between independent armour, weapon, and belt
 loadouts in the editor. Use **Save to file…** and **Load from file…** to export or
