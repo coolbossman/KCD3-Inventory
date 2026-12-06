@@ -12,6 +12,7 @@ from inventory_data import (
     PACKAGED_STATS_VERSION,
     STAT_COLUMNS,
 )
+from icon_mapping import write_icon_name_map
 
 ROOT_DIRECTORY = Path(__file__).resolve().parent
 APP_NAME = "KCD3Wardrobe"
@@ -73,19 +74,34 @@ def create_packaged_stats_cache(source_path, cache_path):
 
 
 def copy_icon_subfolders(source_directory, destination_directory):
-    icon_folders = [path for path in source_directory.iterdir() if path.is_dir()]
-    if not icon_folders:
+    part_folders = [path for path in source_directory.iterdir() if path.is_dir()]
+    item_folders = [
+        item_folder
+        for part_folder in part_folders
+        for item_folder in part_folder.iterdir()
+        if item_folder.is_dir()
+    ]
+    if not item_folders:
         raise FileNotFoundError(
             f"No organized icon subfolders were found: {source_directory}"
         )
 
-    destination_directory.mkdir(parents=True, exist_ok=True)
-    for icon_folder in icon_folders:
-        shutil.copytree(
-            icon_folder,
-            destination_directory / icon_folder.name,
-            dirs_exist_ok=True,
-        )
+    for part_folder in part_folders:
+        selected_items = [
+            item_folder
+            for item_folder in item_folders
+            if item_folder.parent == part_folder
+        ]
+        if not selected_items:
+            continue
+        target_part = destination_directory / part_folder.name
+        target_part.mkdir(parents=True, exist_ok=True)
+        for item_folder in selected_items:
+            shutil.copytree(
+                item_folder,
+                target_part / item_folder.name,
+                dirs_exist_ok=True,
+            )
 
 
 def main():
@@ -130,8 +146,8 @@ def main():
         str(work_directory),
         "--specpath",
         str(spec_directory),
-        "--collect-all",
-        "PIL",
+        "--hidden-import",
+        "PIL.WebPImagePlugin",
         "--exclude-module",
         "pandas",
         "--exclude-module",
@@ -184,6 +200,10 @@ def main():
     )
 
     copy_icon_subfolders(ROOT_DIRECTORY / "icons", package_directory / "icons")
+    write_icon_name_map(
+        ROOT_DIRECTORY / "icons" / "iconid.csv",
+        package_directory / "icons" / "icon_name_map.json",
+    )
     for folder_name in DATA_DIRECTORIES:
         source_directory = ROOT_DIRECTORY / folder_name
         if not source_directory.is_dir():

@@ -2,6 +2,7 @@ import gzip
 import json
 import math
 import sqlite3
+import tempfile
 from pathlib import Path
 
 from app_paths import APP_DIRECTORY, IS_FROZEN
@@ -11,6 +12,19 @@ STATS_PATH = APP_DIRECTORY / "db" / "itemUID.parquet"
 PACKAGED_STATS_PATH = APP_DIRECTORY / "db" / "itemUID.json.gz"
 PACKAGED_STATS_VERSION = 1
 STAT_COLUMNS = (
+    "price",
+    "durability",
+    "massKg",
+    "stabDef",
+    "slashDef",
+    "bludgeonDef",
+)
+ITEM_STATS_COLUMNS = (
+    "itemUid",
+    "itemId",
+    "thicknessId",
+    "qualityId",
+    "colourId",
     "price",
     "durability",
     "massKg",
@@ -149,7 +163,7 @@ def load_body_parts(database_path=DATABASE_PATH):
     ]
 
 
-def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
+def _read_packaged_stats_cache(cache_path):
     required_columns = (
         "itemUid",
         "itemId",
@@ -160,39 +174,60 @@ def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
     )
     required_column_set = set(required_columns)
 
-    if IS_FROZEN:
-        if not PACKAGED_STATS_PATH.is_file():
-            raise FileNotFoundError(
-                f"Packaged item stats cache not found: {PACKAGED_STATS_PATH}"
-            )
-        with gzip.open(PACKAGED_STATS_PATH, "rt", encoding="utf-8") as stats_file:
-            cache = json.load(stats_file)
-        if (
-            not isinstance(cache, dict)
-            or cache.get("version") != PACKAGED_STATS_VERSION
-            or not isinstance(cache.get("columns"), list)
-            or not isinstance(cache.get("rows"), list)
-        ):
-            raise ValueError("The packaged item stats cache has an invalid format.")
-        missing_columns = required_column_set.difference(cache["columns"])
-        rows = cache["rows"]
-    else:
-        parquet_path = Path(parquet_path)
-        if not parquet_path.is_file():
-            raise FileNotFoundError(f"Item stats parquet not found: {parquet_path}")
-        import pyarrow.parquet as parquet
-
-        table = parquet.read_table(parquet_path)
-        missing_columns = required_column_set.difference(table.column_names)
-        rows = table.select(required_columns).to_pylist()
-
+    with gzip.open(cache_path, "rt", encoding="utf-8") as stats_file:
+        cache = json.load(stats_file)
+    if (
+        not isinstance(cache, dict)
+        or cache.get("version") != PACKAGED_STATS_VERSION
+        or not isinstance(cache.get("columns"), list)
+        or not isinstance(cache.get("rows"), list)
+    ):
+        raise ValueError(f"The packaged item stats cache is invalid: {cache_path}")
+    missing_columns = required_column_set.difference(cache["columns"])
     if missing_columns:
         raise ValueError(
             "Item stats data is missing columns: "
             + ", ".join(sorted(missing_columns))
         )
+    return cache["rows"]
 
-    if not Path(database_path).is_file():
+
+def _read_parquet_stats(parquet_path):
+    if not parquet_path.is_file():
+        raise FileNotFoundError(f"Item stats parquet not found: {parquet_path}")
+    import pyarrow.parquet as parquet
+
+    table = parquet.read_table(parquet_path)
+    required_columns = (
+        "itemUid",
+        "itemId",
+        "qualityId",
+        "thicknessId",
+        "colourId",
+        *STAT_COLUMNS,
+    )
+    missing_columns = set(required_columns).difference(table.column_names)
+    if missing_columns:
+        raise ValueError(
+            "Item stats parquet is missing columns: "
+            + ", ".join(sorted(missing_columns))
+        )
+    return table.select(required_columns).to_pylist()
+
+
+def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
+    parquet_path = Path(parquet_path)
+    database_path = Path(database_path)
+    if PACKAGED_STATS_PATH.is_file():
+        rows = _read_packaged_stats_cache(PACKAGED_STATS_PATH)
+    elif IS_FROZEN:
+        raise FileNotFoundError(
+            f"Packaged item stats cache not found: {PACKAGED_STATS_PATH}"
+        )
+    else:
+        rows = _read_parquet_stats(parquet_path)
+
+    if not database_path.is_file():
         raise FileNotFoundError(f"Database not found: {database_path}")
     with sqlite3.connect(database_path) as connection:
         quality_names = dict(
@@ -237,3 +272,267 @@ def load_item_stats(parquet_path=STATS_PATH, database_path=DATABASE_PATH):
         "thickness": thickness_names,
         "colour": colour_names,
     }
+
+
+def _finite_or_none(value):
+    return float(value) if math.isfinite(value) else None
+
+
+def _float_or_nan(value):
+    return float(value) if value is not None else math.nan
+
+
+def _power(base, exponent):
+    try:
+        result = float(base) ** float(exponent)
+    except (OverflowError, ValueError):
+        return math.nan
+    return result if math.isfinite(result) else math.nan
+
+
+def calculate_item_stats(database_path=DATABASE_PATH):
+    """Recreate the variant-stat rows from the normalized SQLite tables."""
+    if not Path(database_path).is_file():
+        raise FileNotFoundError(f"Database not found: {database_path}")
+
+    with sqlite3.connect(database_path) as connection:
+        connection.row_factory = sqlite3.Row
+        weights = {
+            row["parameter"]: float(row["value"])
+            for row in connection.execute("SELECT parameter, value FROM Weights")
+        }
+        qualities = connection.execute(
+            """
+            SELECT qualityId, name, durabilityFactor, defenceFactor, massFactor
+            FROM Quality ORDER BY qualityId
+            """
+        ).fetchall()
+        thicknesses = connection.execute(
+            """
+            SELECT mt.materialId, mt.thicknessId, mt.arealDensityKgM2,
+                   mt.thicknessFactor, t.name AS thickness_name
+            FROM MaterialThickness AS mt
+            JOIN Thickness AS t ON t.thicknessId = mt.thicknessId
+            ORDER BY mt.materialId, mt.thicknessId
+            """
+        ).fetchall()
+        material_colours = connection.execute(
+            """
+            SELECT mc.materialId, mc.colourId, c.name AS colour_name
+            FROM MaterialColour AS mc
+            JOIN Colour AS c ON c.colourId = mc.colourId
+            ORDER BY mc.materialId, mc.colourId
+            """
+        ).fetchall()
+        items = connection.execute(
+            """
+            SELECT i.itemId, i.name, i.areaM2, i.tierId, i.materialId,
+                   p.name AS parent_name, m.pricePerKg, m.labourPerM2,
+                   m.baseDurability, m.defStab, m.defSlash, m.defBludgeon,
+                   m.priceQualityStep, m.refAreaM2,
+                   d.durabilityFactor, d.defenceFactor, d.massFactor, d.priceFactor
+            FROM Item AS i
+            JOIN Material AS m ON m.materialId = i.materialId
+            LEFT JOIN DesignTier AS d ON d.tierId = i.tierId
+            LEFT JOIN ParentItem AS p ON p.parentItemId = i.parentItemId
+            ORDER BY i.itemId
+            """
+        ).fetchall()
+        material_thicknesses = {}
+        for thickness in thicknesses:
+            material_thicknesses.setdefault(thickness["materialId"], []).append(
+                thickness
+            )
+        material_colour_rows = {}
+        for colour in material_colours:
+            material_colour_rows.setdefault(colour["materialId"], []).append(colour)
+
+    rows = []
+    for item in items:
+        numeric_fields = (
+            "areaM2",
+            "pricePerKg",
+            "labourPerM2",
+            "baseDurability",
+            "defStab",
+            "defSlash",
+            "defBludgeon",
+            "priceQualityStep",
+            "refAreaM2",
+            "durabilityFactor",
+            "defenceFactor",
+            "massFactor",
+            "priceFactor",
+        )
+        item_values = {
+            field: _float_or_nan(item[field]) for field in numeric_fields
+        }
+        for colour in material_colour_rows.get(item["materialId"], []):
+            for thickness in material_thicknesses.get(item["materialId"], []):
+                for quality in qualities:
+                    mass = (
+                        _power(item_values["areaM2"], weights["m_area"])
+                        * _power(thickness["arealDensityKgM2"], weights["m_density"])
+                        * _power(quality["massFactor"], weights["m_quality"])
+                        * _power(item_values["massFactor"], weights["m_tier"])
+                    )
+                    price = (
+                        (
+                            weights["pr_mat"] * mass * item_values["pricePerKg"]
+                            + weights["pr_lab"]
+                            * item_values["areaM2"]
+                            * item_values["labourPerM2"]
+                            * _power(
+                                thickness["thicknessFactor"],
+                                weights["pr_lab_thk"],
+                            )
+                        )
+                        * _power(
+                            item_values["priceQualityStep"],
+                            (quality["qualityId"] - 4)
+                            * weights["pr_quality"],
+                        )
+                        * _power(item_values["priceFactor"], weights["pr_tier"])
+                    )
+                    durability = (
+                        item_values["baseDurability"]
+                        * _power(thickness["thicknessFactor"], weights["du_thk"])
+                        * _power(
+                            quality["durabilityFactor"],
+                            weights["du_quality"],
+                        )
+                        * _power(
+                            item_values["durabilityFactor"],
+                            weights["du_tier"],
+                        )
+                        * _power(
+                            item_values["areaM2"] / item_values["refAreaM2"],
+                            weights["du_area"],
+                        )
+                    )
+                    defence_factor = (
+                        _power(quality["defenceFactor"], weights["de_quality"])
+                        * _power(
+                            item_values["defenceFactor"],
+                            weights["de_tier"],
+                        )
+                        * _power(
+                            item_values["areaM2"] / item_values["refAreaM2"],
+                            weights["de_area"],
+                        )
+                    )
+                    defence = {}
+                    for column, base_value, weight_name in (
+                        ("stabDef", item_values["defStab"], "de_thk_stab"),
+                        ("slashDef", item_values["defSlash"], "de_thk_slash"),
+                        (
+                            "bludgeonDef",
+                            item_values["defBludgeon"],
+                            "de_thk_blud",
+                        ),
+                    ):
+                        defence[column] = (
+                            base_value
+                            * _power(
+                                thickness["thicknessFactor"],
+                                weights[weight_name],
+                            )
+                            * defence_factor
+                        )
+
+                    rows.append(
+                        {
+                            "itemUid": (
+                                f"{item['name']}{item['parent_name'] or ''}"
+                                f"{quality['name']}{thickness['thickness_name']}"
+                                f"{colour['colour_name']}"
+                            ).replace(" ", ""),
+                            "itemId": item["itemId"],
+                            "thicknessId": thickness["thicknessId"],
+                            "qualityId": quality["qualityId"],
+                            "colourId": colour["colourId"],
+                            "price": _finite_or_none(price),
+                            "durability": _finite_or_none(durability),
+                            "massKg": _finite_or_none(mass),
+                            **{
+                                column: _finite_or_none(value)
+                                for column, value in defence.items()
+                            },
+                        }
+                    )
+
+    rows.sort(
+        key=lambda row: (
+            row["itemId"],
+            row["thicknessId"],
+            row["qualityId"],
+            row["colourId"],
+        )
+    )
+    return rows
+
+
+def recreate_stats_table(
+    database_path=DATABASE_PATH,
+    parquet_path=STATS_PATH,
+    cache_path=PACKAGED_STATS_PATH,
+):
+    """Refresh the source Parquet and portable compressed stats cache."""
+    rows = calculate_item_stats(database_path)
+    columns = list(ITEM_STATS_COLUMNS)
+    cache_path = Path(cache_path)
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=cache_path.parent,
+        suffix=".tmp",
+        delete=False,
+    ) as temporary_cache:
+        temporary_cache_path = Path(temporary_cache.name)
+    try:
+        with gzip.open(
+            temporary_cache_path,
+            "wt",
+            encoding="utf-8",
+            compresslevel=9,
+        ) as cache_file:
+            json.dump(
+                {
+                    "version": PACKAGED_STATS_VERSION,
+                    "columns": columns,
+                    "rows": rows,
+                },
+                cache_file,
+                ensure_ascii=False,
+                separators=(",", ":"),
+                allow_nan=False,
+            )
+
+        if not IS_FROZEN:
+            import pyarrow as pa
+            import pyarrow.parquet as parquet
+
+            schema = pa.schema(
+                [
+                    ("itemUid", pa.string()),
+                    ("itemId", pa.int64()),
+                    ("thicknessId", pa.int64()),
+                    ("qualityId", pa.int64()),
+                    ("colourId", pa.int64()),
+                    *[(column, pa.float64()) for column in STAT_COLUMNS],
+                ]
+            )
+            table = pa.Table.from_pylist(rows, schema=schema)
+            parquet_path = Path(parquet_path)
+            parquet_path.parent.mkdir(parents=True, exist_ok=True)
+            parquet_temp = parquet_path.with_suffix(
+                parquet_path.suffix + ".tmp"
+            )
+            parquet.write_table(table, parquet_temp)
+            parquet_temp.replace(parquet_path)
+
+        temporary_cache_path.replace(cache_path)
+    except Exception:
+        temporary_cache_path.unlink(missing_ok=True)
+        raise
+
+    return len(rows)

@@ -9,8 +9,14 @@ from tkinter import messagebox, ttk
 from PIL import Image, ImageColor, ImageDraw, ImageOps, ImageTk
 
 from app_paths import APP_DIRECTORY
+from app_settings import DEFAULT_SETTINGS, save_settings
+from icon_mapping import (
+    MAPPING_VERSION,
+    load_icon_name_mappings,
+)
 from inventory_data import (
     DATABASE_PATH,
+    load_item_stats,
     search_items,
 )
 from weapon_belt import (
@@ -160,17 +166,101 @@ DEPENDENT_PARENT_BY_CATEGORY = {
     for parent, categories in DEPENDENT_CATEGORIES_BY_PARENT.items()
     for category in categories
 }
-BACKGROUND = "#17191b"
-PANEL = "#222629"
-SLOT_BACKGROUND = "#2b3033"
-ACCENT = "#c5a15b"
-TEXT = "#e7e0d1"
-MUTED_TEXT = "#a9a397"
+THEMES = {
+    "dark": {
+        "background": "#17191b",
+        "panel": "#222629",
+        "slot": "#2b3033",
+        "accent": "#c5a15b",
+        "text": "#e7e0d1",
+        "muted": "#a9a397",
+        "button": "#3a4144",
+        "button_active": "#4b5357",
+        "button_disabled": "#303437",
+        "accent_background": "#92763e",
+        "accent_foreground": "#111315",
+        "tree": "#202426",
+        "tree_heading": "#343a3d",
+        "tree_selected": "#665737",
+        "slot_active": "#34312a",
+        "slot_covered": "#2b3634",
+        "slot_idle": "#3b4144",
+        "icon_border": "#596064",
+    },
+    "steel": {
+        "background": "#111923",
+        "panel": "#1c2a38",
+        "slot": "#263746",
+        "accent": "#66b8c8",
+        "text": "#e3edf3",
+        "muted": "#9eb1bf",
+        "button": "#2d4252",
+        "button_active": "#39576a",
+        "button_disabled": "#202e39",
+        "accent_background": "#4e9bac",
+        "accent_foreground": "#081418",
+        "tree": "#182430",
+        "tree_heading": "#29404f",
+        "tree_selected": "#246779",
+        "slot_active": "#344b58",
+        "slot_covered": "#263e3a",
+        "slot_idle": "#3b4144",
+        "icon_border": "#597583",
+    },
+}
+BACKGROUND = THEMES["dark"]["background"]
+PANEL = THEMES["dark"]["panel"]
+SLOT_BACKGROUND = THEMES["dark"]["slot"]
+ACCENT = THEMES["dark"]["accent"]
+TEXT = THEMES["dark"]["text"]
+MUTED_TEXT = THEMES["dark"]["muted"]
+BUTTON_BACKGROUND = THEMES["dark"]["button"]
+BUTTON_ACTIVE_BACKGROUND = THEMES["dark"]["button_active"]
+BUTTON_DISABLED_BACKGROUND = THEMES["dark"]["button_disabled"]
+ACCENT_BACKGROUND = THEMES["dark"]["accent_background"]
+ACCENT_FOREGROUND = THEMES["dark"]["accent_foreground"]
+TREE_BACKGROUND = THEMES["dark"]["tree"]
+TREE_HEADING_BACKGROUND = THEMES["dark"]["tree_heading"]
+TREE_SELECTED_BACKGROUND = THEMES["dark"]["tree_selected"]
+SLOT_ACTIVE_BACKGROUND = THEMES["dark"]["slot_active"]
+SLOT_COVERED_BACKGROUND = THEMES["dark"]["slot_covered"]
+SLOT_IDLE_BACKGROUND = THEMES["dark"]["slot_idle"]
+ICON_BORDER = THEMES["dark"]["icon_border"]
+
+
+def configure_theme(theme):
+    if theme not in THEMES:
+        raise ValueError(f"Unknown GUI theme: {theme}")
+    palette = THEMES[theme]
+    globals().update(
+        {
+            "BACKGROUND": palette["background"],
+            "PANEL": palette["panel"],
+            "SLOT_BACKGROUND": palette["slot"],
+            "ACCENT": palette["accent"],
+            "TEXT": palette["text"],
+            "MUTED_TEXT": palette["muted"],
+            "BUTTON_BACKGROUND": palette["button"],
+            "BUTTON_ACTIVE_BACKGROUND": palette["button_active"],
+            "BUTTON_DISABLED_BACKGROUND": palette["button_disabled"],
+            "ACCENT_BACKGROUND": palette["accent_background"],
+            "ACCENT_FOREGROUND": palette["accent_foreground"],
+            "TREE_BACKGROUND": palette["tree"],
+            "TREE_HEADING_BACKGROUND": palette["tree_heading"],
+            "TREE_SELECTED_BACKGROUND": palette["tree_selected"],
+            "SLOT_ACTIVE_BACKGROUND": palette["slot_active"],
+            "SLOT_COVERED_BACKGROUND": palette["slot_covered"],
+            "SLOT_IDLE_BACKGROUND": palette["slot_idle"],
+            "ICON_BORDER": palette["icon_border"],
+            "ICON_PLACEHOLDER_COLOUR": palette["slot"],
+        }
+    )
 
 
 class InventoryApp:
-    def __init__(self, root, body_parts, variants_by_item, lookup_names):
+    def __init__(self, root, body_parts, variants_by_item, lookup_names, settings=None):
         self.root = root
+        self.settings = settings or DEFAULT_SETTINGS.copy()
         self.root.title("KCD Armour & Clothing - Wardrobe")
         self.root.configure(bg=BACKGROUND)
 
@@ -184,6 +274,7 @@ class InventoryApp:
         self.icon_images = {}
         self.icon_paths_by_name = None
         self.icon_asset_paths_by_item = None
+        self.icon_name_mapping = None
         self.placeholder_icon = None
         self.icon_errors = {}
         self.catalog_sort_values = {}
@@ -233,6 +324,7 @@ class InventoryApp:
         self._configure_styles()
         self.placeholder_icon = self._create_placeholder_icon()
         self._build_interface()
+        self._build_menubar()
         self._on_root_configure()
         self.refresh_items()
 
@@ -290,20 +382,23 @@ class InventoryApp:
         )
         style.configure(
             "TButton",
-            background="#3a4144",
+            background=BUTTON_BACKGROUND,
             foreground=TEXT,
             padding=(12, 8),
             borderwidth=0,
         )
         style.map(
             "TButton",
-            background=[("active", "#4b5357"), ("disabled", "#303437")],
+            background=[
+                ("active", BUTTON_ACTIVE_BACKGROUND),
+                ("disabled", BUTTON_DISABLED_BACKGROUND),
+            ],
             foreground=[("disabled", "#777872")],
         )
         style.configure(
             "Accent.TButton",
-            background="#92763e",
-            foreground="#111315",
+            background=ACCENT_BACKGROUND,
+            foreground=ACCENT_FOREGROUND,
             font=(self.ui_font_family, 10, "bold"),
         )
         style.map("Accent.TButton", background=[("active", ACCENT)])
@@ -313,8 +408,8 @@ class InventoryApp:
         )
         style.configure(
             "ActiveOutfit.TButton",
-            background="#92763e",
-            foreground="#111315",
+            background=ACCENT_BACKGROUND,
+            foreground=ACCENT_FOREGROUND,
             padding=(6, 4),
         )
         style.map(
@@ -323,8 +418,8 @@ class InventoryApp:
         )
         style.configure(
             "Treeview",
-            background="#202426",
-            fieldbackground="#202426",
+            background=TREE_BACKGROUND,
+            fieldbackground=TREE_BACKGROUND,
             foreground=TEXT,
             rowheight=27,
             borderwidth=0,
@@ -346,14 +441,14 @@ class InventoryApp:
             )
         style.configure(
             "Treeview.Heading",
-            background="#343a3d",
+            background=TREE_HEADING_BACKGROUND,
             foreground=TEXT,
             font=(self.ui_font_family, 9, "bold"),
             padding=(6, 8),
         )
         style.map(
             "Treeview",
-            background=[("selected", "#665737")],
+            background=[("selected", TREE_SELECTED_BACKGROUND)],
             foreground=[("selected", "#ffffff")],
         )
 
@@ -399,6 +494,144 @@ class InventoryApp:
         )
         self.weapon_belt_panel.frame.pack(fill="both", expand=True)
         self.root.bind("<Configure>", self._on_root_configure, add="+")
+
+    def _build_menubar(self):
+        menu_bar = tk.Menu(self.root)
+        settings_menu = tk.Menu(menu_bar, tearoff=False)
+        settings_menu.add_command(
+            label="Settings…",
+            command=self._open_settings_dialog,
+        )
+        menu_bar.add_cascade(label="Options", menu=settings_menu)
+        if self.settings["dev_mode"]:
+            developer_menu = tk.Menu(menu_bar, tearoff=False)
+            developer_menu.add_command(
+                label="Add / edit database items…",
+                command=self._open_item_editor,
+            )
+            developer_menu.add_command(
+                label="Review icon item mappings…",
+                command=self._open_icon_mapping_review,
+            )
+            menu_bar.add_cascade(label="Developer", menu=developer_menu)
+        self.root.configure(menu=menu_bar)
+        self.menu_bar = menu_bar
+
+    def _open_settings_dialog(self):
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Wardrobe settings")
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        frame = ttk.Frame(dialog, padding=16)
+        frame.pack(fill="both", expand=True)
+
+        dev_mode = tk.BooleanVar(value=self.settings["dev_mode"])
+        theme = tk.StringVar(value=self.settings["theme"])
+        ttk.Checkbutton(
+            frame,
+            text="Enable developer tools (restart required)",
+            variable=dev_mode,
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 12))
+        ttk.Label(frame, text="Colour scheme").grid(
+            row=1,
+            column=0,
+            sticky="w",
+            padx=(0, 12),
+        )
+        ttk.Combobox(
+            frame,
+            textvariable=theme,
+            values=("dark", "steel"),
+            state="readonly",
+            width=18,
+        ).grid(row=1, column=1, sticky="ew")
+        ttk.Label(
+            frame,
+            text="Theme changes take effect after restarting the application.",
+            style="Muted.TLabel",
+        ).grid(row=2, column=0, columnspan=2, sticky="w", pady=(12, 12))
+
+        def save():
+            settings = {"dev_mode": dev_mode.get(), "theme": theme.get()}
+            try:
+                save_settings(settings)
+            except (OSError, ValueError) as error:
+                messagebox.showerror(
+                    "Could not save settings",
+                    str(error),
+                    parent=dialog,
+                )
+                return
+            messagebox.showinfo(
+                "Settings saved",
+                "Restart the application to apply settings changes.",
+                parent=dialog,
+            )
+            dialog.destroy()
+
+        button_frame = ttk.Frame(frame)
+        button_frame.grid(row=3, column=0, columnspan=2, sticky="e")
+        ttk.Button(button_frame, text="Cancel", command=dialog.destroy).pack(
+            side="left",
+            padx=(0, 8),
+        )
+        ttk.Button(button_frame, text="Save", command=save).pack(side="left")
+        dialog.bind("<Escape>", lambda *_: dialog.destroy())
+        dialog.grab_set()
+
+    def _open_item_editor(self):
+        from developer_ui import ItemEditorWindow
+
+        ItemEditorWindow(self.root, self._refresh_after_database_edit)
+
+    def _open_icon_mapping_review(self):
+        from developer_ui import IconMappingReviewWindow
+
+        IconMappingReviewWindow(self.root)
+
+    def _refresh_after_database_edit(self):
+        self.variants_by_item, self.lookup_names = load_item_stats()
+        self.all_items = search_items(DATABASE_PATH)
+        self.all_items_by_id = {
+            item["item_id"]: item for item in self.all_items
+        }
+        for outfit in self.outfits:
+            for slot_items in outfit["loadout"].values():
+                for layer_id, equipped in list(slot_items.items()):
+                    current_item = self.all_items_by_id.get(equipped["item_id"])
+                    if current_item is None:
+                        continue
+                    variant = equipped.get("variant")
+                    replacement = dict(current_item)
+                    if variant is not None:
+                        replacement["variant"] = next(
+                            (
+                                candidate
+                                for candidate in self.variants_by_item.get(
+                                    equipped["item_id"],
+                                    [],
+                                )
+                                if (
+                                    candidate["quality_id"],
+                                    candidate["thickness_id"],
+                                    candidate["colour_id"],
+                                )
+                                == (
+                                    variant["quality_id"],
+                                    variant["thickness_id"],
+                                    variant["colour_id"],
+                                )
+                            ),
+                            None,
+                        )
+                    else:
+                        replacement["variant"] = None
+                    for key in ("dependent_parent_item_id",):
+                        if key in equipped:
+                            replacement[key] = equipped[key]
+                    slot_items[layer_id] = replacement
+        self.refresh_items()
+        self._refresh_loadout()
 
     def _on_root_configure(self, event=None):
         if event is not None and event.widget is not self.root:
@@ -714,7 +947,7 @@ class InventoryApp:
                 bg=SLOT_BACKGROUND,
                 bd=0,
                 highlightthickness=2,
-                highlightbackground="#3b4144",
+                highlightbackground=ICON_BORDER,
                 highlightcolor=ACCENT,
             )
             slot_frame.grid(
@@ -1309,7 +1542,14 @@ class InventoryApp:
 
         identity = " ".join(
             str(item.get(key, ""))
-            for key in ("item_name", "display_name", "style", "tier")
+            for key in (
+                "item_name",
+                "display_name",
+                "style",
+                "tier",
+                "category",
+                "material",
+            )
         )
         identity_tokens = self._icon_name_tokens(identity)
         if item_uid:
@@ -1320,6 +1560,26 @@ class InventoryApp:
         preferred_parts = self._icon_folders_for_item(item)
         if not preferred_parts:
             return None
+        mapped_icon_ids = self._mapped_icon_ids(identity_tokens)
+        if mapped_icon_ids:
+            mapped_matches = []
+            for icon_id in mapped_icon_ids:
+                paths = self.icon_asset_paths_by_item.get(icon_id)
+                if not paths:
+                    continue
+                part_folder = paths[0].parent.parent.name.casefold()
+                if part_folder in preferred_parts:
+                    mapped_matches.append((part_folder, icon_id, paths[0]))
+            if mapped_matches:
+                return min(
+                    mapped_matches,
+                    key=lambda result: (
+                        result[0],
+                        result[1].casefold(),
+                        result[2].name.casefold(),
+                    ),
+                )[2]
+
         matches = []
         for item_folder, paths in self.icon_asset_paths_by_item.items():
             folder_tokens = self._icon_name_tokens(item_folder)
@@ -1334,6 +1594,53 @@ class InventoryApp:
             result for result in matches if result[0] == best_token_count
         ]
         return min(best_matches, key=lambda result: result[1].casefold())[2]
+
+    def _mapped_icon_ids(self, identity_tokens):
+        if self.icon_name_mapping is None:
+            mapping_file = ICON_DIRECTORY / "icon_name_map.json"
+            source_mapping_file = ICON_DIRECTORY / "iconid.csv"
+            if mapping_file.is_file():
+                with mapping_file.open("r", encoding="utf-8") as map_file:
+                    data = json.load(map_file)
+                if (
+                    not isinstance(data, dict)
+                    or data.get("version") != MAPPING_VERSION
+                    or not isinstance(data.get("items"), dict)
+                ):
+                    raise ValueError(f"Invalid icon name map: {mapping_file}")
+                self.icon_name_mapping = data["items"]
+            elif source_mapping_file.is_file():
+                self.icon_name_mapping = load_icon_name_mappings(
+                    source_mapping_file
+                )
+            else:
+                self.icon_name_mapping = {}
+
+        candidates = []
+        for normalized_name, mapping in self.icon_name_mapping.items():
+            name_tokens = self._icon_name_tokens(mapping["name"])
+            if name_tokens and name_tokens.issubset(identity_tokens):
+                candidates.append(
+                    (
+                        len(name_tokens),
+                        normalized_name,
+                        mapping["icon_ids"],
+                    )
+                )
+        if not candidates:
+            return ()
+        best_length = max(candidate[0] for candidate in candidates)
+        return tuple(
+            sorted(
+                {
+                    icon_id
+                    for length, _, icon_ids in candidates
+                    if length == best_length
+                    for icon_id in icon_ids
+                },
+                key=str.casefold,
+            )
+        )
 
     def _icon_folders_for_item(self, item):
         coverage_parts = item.get("coverage_parts", [])
@@ -1380,7 +1687,7 @@ class InventoryApp:
         )
         ImageDraw.Draw(image).rectangle(
             (0, 0, self.icon_size - 1, self.icon_size - 1),
-            outline="#596064",
+            outline=ICON_BORDER,
             width=2,
         )
         return ImageTk.PhotoImage(image, master=self.root)
@@ -2096,14 +2403,14 @@ class InventoryApp:
             self.slot_icon_refs[part_id] = photo
             widgets["icon"].configure(image=photo)
             slot_frame.configure(
-                bg="#34312a"
+                bg=SLOT_ACTIVE_BACKGROUND
                 if local_items
-                else "#2b3634"
+                else SLOT_COVERED_BACKGROUND
                 if covering_items
                 else SLOT_BACKGROUND,
                 highlightbackground=ACCENT
                 if part_id == self.selected_slot
-                else "#3b4144",
+                else SLOT_IDLE_BACKGROUND,
             )
         for row in self.slot_items.get_children():
             self.slot_items.delete(row)

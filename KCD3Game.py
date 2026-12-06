@@ -3,16 +3,25 @@ import tkinter as tk
 from tkinter import messagebox
 
 from app_paths import IS_FROZEN
+from app_settings import load_settings
 from inventory_data import load_body_parts, load_item_stats
-from inventory_gui import InventoryApp
+from inventory_gui import InventoryApp, configure_theme
 
 
 def main():
     root = tk.Tk()
     try:
+        settings = load_settings()
+        configure_theme(settings["theme"])
         body_parts = load_body_parts()
         variants_by_item, lookup_names = load_item_stats()
-        InventoryApp(root, body_parts, variants_by_item, lookup_names)
+        InventoryApp(
+            root,
+            body_parts,
+            variants_by_item,
+            lookup_names,
+            settings,
+        )
     except (ImportError, OSError, sqlite3.Error, ValueError) as error:
         instructions = (
             "Ensure the distribution contains db/KCD3item.db and "

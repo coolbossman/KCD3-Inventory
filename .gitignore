@@ -8,3 +8,4 @@ inventory-gui/
 build/
 dist/
 *.spec
+/settings.json
