@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "overrides": {
+    "159:6": "custom/159-6.webp",
+    "1:1": "custom/1-1.webp",
+    "2:1": "custom/2-1.webp",
+    "183:7": "custom/183-7.webp",
+    "51:6": "custom/51-6.webp",
+    "50:6": "custom/50-6.webp",
+    "23:7": "custom/23-7.webp",
+    "22:7": "custom/22-7.webp",
+    "141:1": "custom/141-1.webp",
+    "77:1": "custom/77-1.webp"
+  }
+}

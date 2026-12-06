@@ -32,10 +32,26 @@ class ItemEditorWindow:
         self.parent = parent
         self.on_change = on_change
         self.window = tk.Toplevel(parent)
-        self.window.title("Developer — Item database")
+        self.window.title("Developer - Item database")
         self.window.geometry("1120x760")
         self.window.minsize(820, 560)
         self.window.transient(parent)
+        self.connection = sqlite3.connect(DATABASE_PATH)
+        self.connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS ItemEstimate (
+                itemId INTEGER PRIMARY KEY,
+                mappingName TEXT NOT NULL,
+                iconIds TEXT NOT NULL,
+                estimateNote TEXT NOT NULL,
+                FOREIGN KEY(itemId) REFERENCES Item(itemId)
+            )
+            """
+        )
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        self.dirty = False
+        self.window.protocol("WM_DELETE_WINDOW", self._close)
         self.variables = {
             field: tk.StringVar()
             for field in self.ITEM_FIELDS
@@ -83,10 +99,10 @@ class ItemEditorWindow:
             text="New item",
             command=self._new_item,
         ).grid(row=2, column=0, sticky="w")
-        ttk.Button(
+        ttk.Label(
             list_panel,
-            text="Regenerate stats",
-            command=self._regenerate_stats,
+            text="Saved changes are committed and stats rebuilt when you close.",
+            wraplength=320,
         ).grid(row=2, column=1, sticky="e")
         self.status_label = ttk.Label(list_panel, text="")
         self.status_label.grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
@@ -110,6 +126,12 @@ class ItemEditorWindow:
             7,
             optional=True,
         )
+        ttk.Button(
+            form,
+            text="New group",
+            command=self._create_parent_group,
+        ).grid(row=7, column=2, padx=(8, 0), pady=4)
+        form.columnconfigure(2, weight=0)
         self._add_entry(form, "Area (m²)", "areaM2", 8)
         self.coa_var = tk.BooleanVar()
         self.aventail_var = tk.BooleanVar()
@@ -134,7 +156,14 @@ class ItemEditorWindow:
         ).grid(row=11, column=0, columnspan=2, sticky="w", pady=(14, 8))
         buttons = ttk.Frame(form)
         buttons.grid(row=12, column=0, columnspan=2, sticky="e", pady=(8, 0))
-        ttk.Button(buttons, text="Close", command=self.window.destroy).pack(
+        self.delete_button = ttk.Button(
+            buttons,
+            text="Delete item",
+            command=self._delete_item,
+            state="disabled",
+        )
+        self.delete_button.pack(side="left", padx=(0, 8))
+        ttk.Button(buttons, text="Close", command=self._close).pack(
             side="left",
             padx=(0, 8),
         )
@@ -175,47 +204,34 @@ class ItemEditorWindow:
                 "FROM ItemCoverage GROUP BY coverageId ORDER BY coverageId"
             ),
         }
-        with sqlite3.connect(DATABASE_PATH) as connection:
-            for field, query in queries.items():
-                values = [
-                    f"{row[0]} — {row[1]}"
-                    for row in connection.execute(query)
-                ]
-                if self.references[field]._reference_optional:
-                    values.insert(0, "None")
-                self.references[field].configure(values=values)
+        for field, query in queries.items():
+            values = [
+                f"{row[0]} - {row[1]}"
+                for row in self.connection.execute(query)
+            ]
+            if self.references[field]._reference_optional:
+                values.insert(0, "None")
+            self.references[field].configure(values=values)
 
     def _refresh_item_list(self):
         query = self.search_var.get().strip()
         pattern = f"%{query}%"
         for iid in self.item_tree.get_children():
             self.item_tree.delete(iid)
-        with sqlite3.connect(DATABASE_PATH) as connection:
-            connection.execute(
-                """
-                CREATE TABLE IF NOT EXISTS ItemEstimate (
-                    itemId INTEGER PRIMARY KEY,
-                    mappingName TEXT NOT NULL,
-                    iconIds TEXT NOT NULL,
-                    estimateNote TEXT NOT NULL,
-                    FOREIGN KEY(itemId) REFERENCES Item(itemId)
-                )
-                """
-            )
-            rows = connection.execute(
-                """
-                SELECT i.itemId, i.name, c.name, m.name, e.itemId
-                FROM Item AS i
-                JOIN Category AS c ON c.categoryId = i.categoryId
-                JOIN Material AS m ON m.materialId = i.materialId
-                LEFT JOIN ItemEstimate AS e ON e.itemId = i.itemId
-                WHERE ? = '%%'
-                   OR lower(i.name) LIKE lower(?)
-                   OR CAST(i.itemId AS TEXT) LIKE ?
-                ORDER BY c.name COLLATE NOCASE, i.name COLLATE NOCASE
-                """,
-                (pattern, pattern, pattern),
-            ).fetchall()
+        rows = self.connection.execute(
+            """
+            SELECT i.itemId, i.name, c.name, m.name, e.itemId
+            FROM Item AS i
+            JOIN Category AS c ON c.categoryId = i.categoryId
+            JOIN Material AS m ON m.materialId = i.materialId
+            LEFT JOIN ItemEstimate AS e ON e.itemId = i.itemId
+            WHERE ? = '%%'
+               OR lower(i.name) LIKE lower(?)
+               OR CAST(i.itemId AS TEXT) LIKE ?
+            ORDER BY c.name COLLATE NOCASE, i.name COLLATE NOCASE
+            """,
+            (pattern, pattern, pattern),
+        ).fetchall()
         for item_id, name, category, material, estimated_id in rows:
             label = f"{name}{' [estimate]' if estimated_id else ''}"
             self.item_tree.insert(
@@ -232,12 +248,11 @@ class ItemEditorWindow:
         if not selection:
             return
         item_id = int(selection[0])
-        with sqlite3.connect(DATABASE_PATH) as connection:
-            connection.row_factory = sqlite3.Row
-            row = connection.execute(
-                "SELECT * FROM Item WHERE itemId = ?",
-                (item_id,),
-            ).fetchone()
+        self.connection.row_factory = sqlite3.Row
+        row = self.connection.execute(
+            "SELECT * FROM Item WHERE itemId = ?",
+            (item_id,),
+        ).fetchone()
         if row is None:
             return
         self.item_variables = dict(row)
@@ -252,12 +267,12 @@ class ItemEditorWindow:
         self.coa_var.set(bool(row["canCoatOfArms"]))
         self.aventail_var.set(bool(row["canAventail"]))
         self.item_id_entry.configure(state="readonly")
+        self.delete_button.configure(state="normal")
 
     def _new_item(self):
-        with sqlite3.connect(DATABASE_PATH) as connection:
-            next_id = connection.execute(
-                "SELECT COALESCE(MAX(itemId), 0) + 1 FROM Item"
-            ).fetchone()[0]
+        next_id = self.connection.execute(
+            "SELECT COALESCE(MAX(itemId), 0) + 1 FROM Item"
+        ).fetchone()[0]
         self.item_tree.selection_remove(self.item_tree.selection())
         self.item_variables = None
         for variable in self.variables.values():
@@ -266,13 +281,14 @@ class ItemEditorWindow:
         self.coa_var.set(False)
         self.aventail_var.set(False)
         self.item_id_entry.configure(state="normal")
+        self.delete_button.configure(state="disabled")
         self.variables["tierId"].set(self._reference_label("tierId", 2))
         self.variables["coverageId"].set(self._reference_label("coverageId", 0))
 
     def _reference_label(self, field, value):
         if value is None:
             return "None"
-        prefix = f"{value} — "
+        prefix = f"{value} - "
         return next(
             (
                 option
@@ -287,9 +303,100 @@ class ItemEditorWindow:
         if optional and value == "None":
             return None
         try:
-            return int(value.split(" — ", 1)[0])
+            return int(value.split(" - ", 1)[0])
         except (ValueError, IndexError) as error:
             raise ValueError(f"Choose a valid {field}.") from error
+
+    def _create_parent_group(self):
+        dialog = tk.Toplevel(self.window)
+        dialog.title("Create parent group")
+        dialog.transient(self.window)
+        dialog.resizable(False, False)
+        frame = ttk.Frame(dialog, padding=14)
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(1, weight=1)
+        name_var = tk.StringVar()
+        category_var = tk.StringVar()
+        categories = self.connection.execute(
+            "SELECT categoryId, name FROM Category ORDER BY name"
+        ).fetchall()
+        category_options = [f"{row[0]} - {row[1]}" for row in categories]
+        ttk.Label(frame, text="Group name").grid(row=0, column=0, sticky="w")
+        ttk.Entry(frame, textvariable=name_var, width=36).grid(
+            row=0, column=1, sticky="ew", padx=(10, 0), pady=(0, 8)
+        )
+        ttk.Label(frame, text="Category").grid(row=1, column=0, sticky="w")
+        category_combo = ttk.Combobox(
+            frame,
+            textvariable=category_var,
+            values=category_options,
+            state="readonly",
+            width=34,
+        )
+        category_combo.grid(row=1, column=1, sticky="ew", padx=(10, 0))
+        if category_options:
+            category_combo.current(0)
+
+        def save_group():
+            name = name_var.get().strip()
+            if not name:
+                messagebox.showerror(
+                    "Invalid parent group",
+                    "Enter a group name.",
+                    parent=dialog,
+                )
+                return
+            try:
+                category_id = int(category_var.get().split(" - ", 1)[0])
+                duplicate = self.connection.execute(
+                    """
+                    SELECT 1 FROM ParentItem
+                    WHERE categoryId = ? AND lower(name) = lower(?)
+                    """,
+                    (category_id, name),
+                ).fetchone()
+                if duplicate:
+                    raise ValueError(
+                        "A parent group with this name already exists "
+                        "for the selected category."
+                    )
+                parent_item_id = self.connection.execute(
+                    "SELECT COALESCE(MAX(parentItemId), 0) + 1 FROM ParentItem"
+                ).fetchone()[0]
+                self.connection.execute(
+                    """
+                    INSERT INTO ParentItem (parentItemId, name, categoryId)
+                    VALUES (?, ?, ?)
+                    """,
+                    (parent_item_id, name, category_id),
+                )
+            except (sqlite3.Error, ValueError) as error:
+                messagebox.showerror(
+                    "Could not create parent group",
+                    str(error),
+                    parent=dialog,
+                )
+                return
+
+            self.dirty = True
+            self._load_reference_values()
+            self.variables["parentItemId"].set(
+                self._reference_label("parentItemId", parent_item_id)
+            )
+            self.status_label.configure(
+                text=f"Created parent group '{name}'. Changes are pending until close."
+            )
+            dialog.destroy()
+
+        buttons = ttk.Frame(frame)
+        buttons.grid(row=2, column=0, columnspan=2, sticky="e", pady=(12, 0))
+        ttk.Button(buttons, text="Cancel", command=dialog.destroy).pack(
+            side="left", padx=(0, 8)
+        )
+        ttk.Button(buttons, text="Create", command=save_group).pack(side="left")
+        dialog.bind("<Return>", lambda *_: save_group())
+        dialog.bind("<Escape>", lambda *_: dialog.destroy())
+        dialog.grab_set()
 
     def _save_item(self):
         try:
@@ -312,82 +419,125 @@ class ItemEditorWindow:
                 area_m2,
                 int(self.aventail_var.get()),
             )
-            with sqlite3.connect(DATABASE_PATH) as connection:
-                if self.item_variables is None:
-                    connection.execute(
-                        """
-                        INSERT INTO Item (
-                            itemId, name, categoryId, materialId, tierId,
-                            coverageId, styleId, parentItemId, canCoatOfArms,
-                            areaM2, canAventail
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (item_id, *values),
-                    )
-                else:
-                    connection.execute(
-                        """
-                        UPDATE Item SET
-                            name = ?, categoryId = ?, materialId = ?,
-                            tierId = ?, coverageId = ?, styleId = ?,
-                            parentItemId = ?, canCoatOfArms = ?, areaM2 = ?,
-                            canAventail = ?
-                        WHERE itemId = ?
-                        """,
-                        (*values, item_id),
-                    )
+            if self.item_variables is None:
+                self.connection.execute(
+                    """
+                    INSERT INTO Item (
+                        itemId, name, categoryId, materialId, tierId,
+                        coverageId, styleId, parentItemId, canCoatOfArms,
+                        areaM2, canAventail
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (item_id, *values),
+                )
+            else:
+                self.connection.execute(
+                    """
+                    UPDATE Item SET
+                        name = ?, categoryId = ?, materialId = ?,
+                        tierId = ?, coverageId = ?, styleId = ?,
+                        parentItemId = ?, canCoatOfArms = ?, areaM2 = ?,
+                        canAventail = ?
+                    WHERE itemId = ?
+                    """,
+                    (*values, item_id),
+                )
         except (OSError, sqlite3.Error, ValueError) as error:
             messagebox.showerror("Could not save item", str(error), parent=self.window)
             return
 
-        try:
-            variant_count = recreate_stats_table()
-        except (ImportError, OSError, sqlite3.Error, ValueError) as error:
-            messagebox.showerror(
-                "Item saved; stats regeneration failed",
-                f"The Item table change was saved, but stats could not be rebuilt:\n\n{error}",
-                parent=self.window,
-            )
-            self._refresh_item_list()
-            return
-
-        self.on_change()
+        self.dirty = True
         self._refresh_reference_values_after_add()
         self._refresh_item_list()
         if self.item_tree.exists(str(item_id)):
             self.item_tree.selection_set(str(item_id))
             self.item_tree.see(str(item_id))
-        messagebox.showinfo(
-            "Item saved",
-            f"Saved item {item_id}. Regenerated {variant_count:,} variant rows.",
-            parent=self.window,
+        self.status_label.configure(
+            text=f"Saved item {item_id}. Changes are pending until you close the editor."
         )
 
     def _refresh_reference_values_after_add(self):
         self._load_reference_values()
 
-    def _regenerate_stats(self):
+    def _delete_item(self):
+        if self.item_variables is None:
+            return
+        item_id = int(self.item_variables["itemId"])
+        name = self.item_variables["name"]
+        if not messagebox.askyesno(
+            "Delete item",
+            f"Delete '{name}' (item {item_id})? This cannot be undone after closing the editor.",
+            parent=self.window,
+        ):
+            return
         try:
-            count = recreate_stats_table()
-        except (ImportError, OSError, sqlite3.Error, ValueError) as error:
+            self.connection.execute(
+                "DELETE FROM ItemEstimate WHERE itemId = ?",
+                (item_id,),
+            )
+            cursor = self.connection.execute(
+                "DELETE FROM Item WHERE itemId = ?",
+                (item_id,),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError(f"Item {item_id} no longer exists.")
+        except (sqlite3.Error, ValueError) as error:
             messagebox.showerror(
-                "Could not regenerate stats",
+                "Could not delete item",
                 str(error),
                 parent=self.window,
             )
             return
+
+        self.dirty = True
+        self._refresh_item_list()
+        self._new_item()
+        self.status_label.configure(
+            text=f"Deleted item {item_id}. Changes are pending until you close the editor."
+        )
+
+    def _close(self):
+        if not self.dirty:
+            self.connection.close()
+            self.window.destroy()
+            return
+        try:
+            self.connection.commit()
+        except sqlite3.Error as error:
+            messagebox.showerror(
+                "Could not commit item changes",
+                str(error),
+                parent=self.window,
+            )
+            return
+
+        try:
+            variant_count = recreate_stats_table()
+        except (ImportError, OSError, sqlite3.Error, ValueError) as error:
+            self.status_label.configure(
+                text="Changes committed; stats rebuild failed. Close again to retry."
+            )
+            messagebox.showerror(
+                "Changes committed; stats regeneration failed",
+                f"The database changes were committed, but stats could not be rebuilt:\n\n{error}\n\nClose the editor again to retry.",
+                parent=self.window,
+            )
+            return
+
         self.on_change()
+        self.connection.close()
+        self.window.destroy()
         messagebox.showinfo(
-            "Stats regenerated",
-            f"Rebuilt {count:,} item variant rows.",
-            parent=self.window,
+            "Changes committed",
+            f"Committed item changes and regenerated {variant_count:,} variant rows.",
+            parent=self.parent,
         )
 
 
 class IconMappingReviewWindow:
     def __init__(self, parent):
         self.window = tk.Toplevel(parent)
-        self.window.title("Developer — Icon mapping review")
+        self.window.title("Developer - Icon mapping review")
         self.window.geometry("900x620")
         self.window.minsize(680, 440)
         self.window.transient(parent)
@@ -447,7 +597,7 @@ class IconMappingReviewWindow:
             )
         ttk.Button(
             self.window,
-            text="Export review CSV…",
+            text="Export review CSV...",
             command=self._export_report,
         ).grid(row=3, column=0, sticky="e", padx=10, pady=(0, 10))
 

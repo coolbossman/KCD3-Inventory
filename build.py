@@ -102,6 +102,13 @@ def copy_icon_subfolders(source_directory, destination_directory):
                 target_part / item_folder.name,
                 dirs_exist_ok=True,
             )
+    custom_icon_directory = source_directory / "custom"
+    if custom_icon_directory.is_dir():
+        shutil.copytree(
+            custom_icon_directory,
+            destination_directory / "custom",
+            dirs_exist_ok=True,
+        )
 
 
 def main():
@@ -204,6 +211,12 @@ def main():
         ROOT_DIRECTORY / "icons" / "iconid.csv",
         package_directory / "icons" / "icon_name_map.json",
     )
+    icon_overrides_path = ROOT_DIRECTORY / "icons" / "icon_overrides.json"
+    if icon_overrides_path.is_file():
+        shutil.copy2(
+            icon_overrides_path,
+            package_directory / "icons" / icon_overrides_path.name,
+        )
     for folder_name in DATA_DIRECTORIES:
         source_directory = ROOT_DIRECTORY / folder_name
         if not source_directory.is_dir():

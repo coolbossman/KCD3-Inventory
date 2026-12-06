@@ -25,6 +25,9 @@ tokens and body-part folder. Their internal palette codes are not mapped to the
 database colour IDs, so these copies provide a generic item image; use numeric
 `itemid-colourid.webp` names when an exact colour-specific image is available.
 Pillow is required to read WebP files.
+Right-click an item in the catalogue or an equipped slot to open the icon editor.
+Choose an image to save a 64x64 WebP override for that item and colour; overrides
+are stored under `icons/custom/` and indexed by `icons/icon_overrides.json`.
 
 Equipped body slots show the icon and details for the outermost equipped item
 (highest layer ID). Hover over a slot to see the icons and variants of every item
@@ -63,10 +66,11 @@ Distribute the whole archive, not just the executable. It includes PyInstaller's
 `_internal/` runtime folder plus `db/`, `icons/`, and `outfits/`. The packaged
 stats cache is a compressed JSON export of `db/itemUID.parquet`, so the
 application bundle does not include pandas or PyArrow. Only the organized
-subfolders of `icons/` are included; icons directly under `icons/` are omitted.
+subfolders of `icons/` and any `icons/custom/` overrides are included; icons
+directly under `icons/` are omitted.
 The app reads the database, stats cache, and icons from folders beside the
 executable. Outfit JSON files in `outfits/` can be loaded through the app's
-**Load from file…** dialog. Linux builds should be made on an Ubuntu version no
+**Load from file...** dialog. Linux builds should be made on an Ubuntu version no
 newer than the target system because Linux binaries depend on the system's glibc
 version. The CI Linux archive is built on Ubuntu 22.04 for x86-64; use a
 compatible glibc version or a newer Linux distribution.
@@ -77,22 +81,24 @@ platforms. Run it manually from the Actions tab or push a version tag such as
 
 ## Settings and developer mode
 
-Open **Options → Settings…** to enable developer tools or choose the `dark` or
+Open **Options → Settings...** to enable developer tools or choose the `dark` or
 `steel` colour scheme. Settings are stored in `settings.json` beside the program.
 Changing settings requires restarting the application. Developer tools are
 hidden unless Dev Mode is enabled.
 
-Dev Mode adds an item editor for creating and editing rows in the SQLite `Item`
-table. It recalculates item variant stats and refreshes the Parquet and compressed
-cache after each save. The mapping review lists names from `icons/iconid.csv`
-that are already represented, safely inferred, or need review. The supplied file
+Dev Mode adds an item editor for creating, editing, and deleting rows in the
+SQLite `Item` table. It also lets you create `ParentItem` groups. Saves are held
+in a local database transaction while the editor is open; closing the editor
+commits the changes and regenerates stats once. The mapping review lists names
+from `icons/iconid.csv` that are already represented, safely inferred, or need
+review. The supplied file
 has an `.xlsx` workbook format despite its `.csv` filename. Predicted records are
 marked in the `ItemEstimate` table and include notes about inferred category,
 material, coverage, and area. Items whose category or coverage cannot be
 determined confidently are left for review rather than inserted with guesses.
 
 The five **Outfit** buttons switch between independent armour, weapon, and belt
-loadouts in the editor. Use **Save to file…** and **Load from file…** to export or
+loadouts in the editor. Use **Save to file...** and **Load from file...** to export or
 restore an outfit as JSON. Files are checked against the current item and variant
 database before they replace the active outfit.
 
@@ -108,7 +114,7 @@ provides Ubuntu, Inconsolata, DejaVu Sans Mono, and Source Code Pro, but no
 blackletter family; therefore a standard available font is used as the fallback.
 
 The body-part defence table sums the equipped items' stab, slash, and bludgeon
-defence for every body part they cover. A dash means that stat is unavailable; an
+defence for every body part they cover. `N/A` means that stat is unavailable; an
 asterisk means the displayed sum omits one or more unavailable values. The current
 Parquet includes rows for all items covering elbows, knees, and feet. However,
 Plate Couters (item 91), Plate (item 110), and Plate Soles (item 48) have no

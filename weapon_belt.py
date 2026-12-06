@@ -248,8 +248,8 @@ class WeaponBeltPanel:
                 text=item["name"],
                 values=(
                     item["type"].replace("_", " ").title(),
-                    f"{item['damage']:.1f}" if item["damage"] else "—",
-                    str(item["reach"]) if item["reach"] else "—",
+                    f"{item['damage']:.1f}" if item["damage"] else "N/A",
+                    str(item["reach"]) if item["reach"] else "N/A",
                     f"{item['weight']:.1f}",
                 ),
             )
@@ -316,7 +316,7 @@ class WeaponBeltPanel:
         item = ITEMS_BY_ID[selection[0]]
         self.item_details.configure(
             text=(
-                f"{item['name']} — {item['description']}\n"
+                f"{item['name']} - {item['description']}\n"
                 f"Sample damage {item['damage']:.1f}, reach {item['reach']}, "
                 f"weight {item['weight']:.1f} kg."
             )

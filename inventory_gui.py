@@ -275,6 +275,7 @@ class InventoryApp:
         self.icon_paths_by_name = None
         self.icon_asset_paths_by_item = None
         self.icon_name_mapping = None
+        self.icon_overrides = None
         self.placeholder_icon = None
         self.icon_errors = {}
         self.catalog_sort_values = {}
@@ -499,18 +500,18 @@ class InventoryApp:
         menu_bar = tk.Menu(self.root)
         settings_menu = tk.Menu(menu_bar, tearoff=False)
         settings_menu.add_command(
-            label="Settings…",
+            label="Settings...",
             command=self._open_settings_dialog,
         )
         menu_bar.add_cascade(label="Options", menu=settings_menu)
         if self.settings["dev_mode"]:
             developer_menu = tk.Menu(menu_bar, tearoff=False)
             developer_menu.add_command(
-                label="Add / edit database items…",
+                label="Add / edit database items...",
                 command=self._open_item_editor,
             )
             developer_menu.add_command(
-                label="Review icon item mappings…",
+                label="Review icon item mappings...",
                 command=self._open_icon_mapping_review,
             )
             menu_bar.add_cascade(label="Developer", menu=developer_menu)
@@ -600,6 +601,7 @@ class InventoryApp:
                 for layer_id, equipped in list(slot_items.items()):
                     current_item = self.all_items_by_id.get(equipped["item_id"])
                     if current_item is None:
+                        del slot_items[layer_id]
                         continue
                     variant = equipped.get("variant")
                     replacement = dict(current_item)
@@ -769,6 +771,7 @@ class InventoryApp:
         self.item_tree.bind("<ButtonPress-1>", self._start_catalog_drag, add="+")
         self.item_tree.bind("<B1-Motion>", self._on_drag_motion, add="+")
         self.item_tree.bind("<ButtonRelease-1>", self._finish_drag, add="+")
+        self.item_tree.bind("<Button-3>", self._on_catalog_icon_context_menu, add="+")
 
         ttk.Label(
             panel, text="SELECTED ITEM", style="Muted.TLabel"
@@ -864,7 +867,7 @@ class InventoryApp:
             comparison_frame.columnconfigure(column, weight=1)
             label = tk.Label(
                 comparison_frame,
-                text=f"{title} —",
+                text=f"{title} -",
                 bg=PANEL,
                 fg=MUTED_TEXT,
                 font=(self.ui_font_family, 8),
@@ -901,6 +904,11 @@ class InventoryApp:
             toolbar, text="", style="Muted.TLabel"
         )
         self.slot_status.grid(row=1, column=0, sticky="w", pady=(4, 0))
+        ttk.Label(
+            toolbar,
+            text="Right-click an item icon to edit its image.",
+            style="Muted.TLabel",
+        ).grid(row=2, column=0, sticky="w", pady=(3, 0))
         ttk.Button(
             toolbar, text="Clear loadout", command=self.clear_loadout
         ).grid(row=0, column=2, rowspan=2, padx=(8, 0))
@@ -921,12 +929,12 @@ class InventoryApp:
             self.outfit_buttons.append(button)
         ttk.Button(
             outfit_bar,
-            text="Save to file…",
+            text="Save to file...",
             command=self._save_outfit_file,
         ).pack(side="right", padx=(4, 0))
         ttk.Button(
             outfit_bar,
-            text="Load from file…",
+            text="Load from file...",
             command=self._load_outfit_file,
         ).pack(side="right", padx=(4, 0))
 
@@ -1067,7 +1075,7 @@ class InventoryApp:
         self.defense_tree.configure(yscrollcommand=defense_scrollbar.set)
         ttk.Label(
             stats_panel,
-            text="— = stat unavailable; * = total excludes one or more unavailable values",
+            text="N/A = stat unavailable; * = total excludes one or more unavailable values",
             style="Muted.TLabel",
         ).grid(row=2, column=0, sticky="w", pady=(3, 0))
 
@@ -1094,6 +1102,11 @@ class InventoryApp:
         self.slot_items.bind("<ButtonPress-1>", self._start_loadout_row_drag, add="+")
         self.slot_items.bind("<B1-Motion>", self._on_drag_motion, add="+")
         self.slot_items.bind("<ButtonRelease-1>", self._finish_drag, add="+")
+        self.slot_items.bind(
+            "<Button-3>",
+            self._on_loadout_icon_context_menu,
+            add="+",
+        )
         ttk.Button(
             details,
             text="Remove selected item",
@@ -1352,12 +1365,23 @@ class InventoryApp:
 
     def _format_stat(self, value, precision):
         if not math.isfinite(value):
-            return "—"
+            return "N/A"
         return f"{value:.{precision}f}"
 
     def _catalog_display_values(self, item, variant):
         if variant is None:
-            return (item["material"], "—", "—", "—", "—", "—", "—", "—", "—", "—")
+            return (
+                item["material"],
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+                "N/A",
+            )
         return (
             item["material"],
             self.lookup_names["quality"][variant["quality_id"]],
@@ -1430,7 +1454,7 @@ class InventoryApp:
                 ("price", "Price"),
             ):
                 self.comparison_labels[key].configure(
-                    text=f"{title} —",
+                    text=f"{title} -",
                     fg=MUTED_TEXT,
                 )
             return
@@ -1461,11 +1485,11 @@ class InventoryApp:
             candidate_value = self.selected_variant[key]
             baseline_value = baseline[key] if baseline is not None else None
             if not math.isfinite(candidate_value):
-                text, colour = f"{labels[key]} —", MUTED_TEXT
+                text, colour = f"{labels[key]} -", MUTED_TEXT
             elif baseline_value is None:
                 text, colour = f"{labels[key]} 0.0", TEXT
             elif not math.isfinite(baseline_value):
-                text, colour = f"{labels[key]} —", MUTED_TEXT
+                text, colour = f"{labels[key]} -", MUTED_TEXT
             else:
                 difference = candidate_value - baseline_value
                 precision = 2 if key == "massKg" else 1
@@ -1489,12 +1513,16 @@ class InventoryApp:
         if cache_key in self.icon_images:
             return self.icon_images[cache_key]
 
-        icon_path = self._find_icon_path(
-            item["item_id"],
-            colour_id,
-            item,
-            item_uid,
-        )
+        try:
+            icon_path = self._find_icon_path(
+                item["item_id"],
+                colour_id,
+                item,
+                item_uid,
+            )
+        except (OSError, ValueError) as error:
+            self.icon_errors[ICON_DIRECTORY / "icon_overrides.json"] = str(error)
+            return self.placeholder_icon
         if icon_path is None or not icon_path.is_file():
             return self.placeholder_icon
         try:
@@ -1513,6 +1541,9 @@ class InventoryApp:
         return photo
 
     def _find_icon_path(self, item_id, colour_id, item=None, item_uid=None):
+        custom_path = self._custom_icon_path(item_id, colour_id)
+        if custom_path is not None:
+            return custom_path
         if colour_id is not None:
             filename = f"{item_id}-{colour_id}.webp"
             direct_path = ICON_DIRECTORY / filename
@@ -1699,7 +1730,7 @@ class InventoryApp:
         if self.icon_errors:
             first_path = next(iter(self.icon_errors))
             count_text += (
-                f" · {len(self.icon_errors)} unreadable WEBP icon(s) "
+                f" · {len(self.icon_errors)} icon issue(s) "
                 f"(first: {first_path.name})"
             )
         self.result_count.configure(text=count_text)
@@ -2507,7 +2538,7 @@ class InventoryApp:
                     if stat["missing"]:
                         value += "*"
                 elif stat["missing"]:
-                    value = "—"
+                    value = "N/A"
                 else:
                     value = "0.0"
                 displayed_stats.append(value)
@@ -2588,8 +2619,241 @@ class InventoryApp:
         )
         widget.bind("<B1-Motion>", self._on_drag_motion)
         widget.bind("<ButtonRelease-1>", self._finish_drag)
+        widget.bind(
+            "<Button-3>",
+            lambda event, slot_id=part_id: self._on_slot_icon_context_menu(
+                slot_id,
+                event,
+            ),
+        )
         for child in widget.winfo_children():
             self._bind_slot_interactions(child, part_id)
+
+    def _on_catalog_icon_context_menu(self, event):
+        row_id = self.item_tree.identify_row(event.y)
+        if row_id in self.catalog_variant_items:
+            item_id, variant = self.catalog_variant_items[row_id]
+        elif row_id.isdigit():
+            item_id = int(row_id)
+            item = self.all_items_by_id.get(item_id)
+            variant = (
+                self.selected_variant
+                if self.selected_item_id == item_id
+                else self._default_variant_for_item(item)
+            ) if item is not None else None
+        else:
+            return "break"
+
+        item = self.all_items_by_id.get(item_id)
+        if item is not None:
+            self._open_icon_editor(item, variant)
+        return "break"
+
+    def _on_slot_icon_context_menu(self, part_id, _):
+        item = self._top_item_for_part(part_id)
+        if item is not None:
+            self._open_icon_editor(item, item.get("variant"))
+        return "break"
+
+    def _on_loadout_icon_context_menu(self, event):
+        row_id = self.slot_items.identify_row(event.y)
+        if not row_id.isdigit() or self.selected_slot is None:
+            return "break"
+        item_id = int(row_id)
+        item = next(
+            (
+                equipped
+                for equipped in self.loadout[self.selected_slot].values()
+                if equipped["item_id"] == item_id
+            ),
+            None,
+        )
+        if item is not None:
+            self._open_icon_editor(item, item.get("variant"))
+        return "break"
+
+    def _open_icon_editor(self, item, variant):
+        colour_id = variant.get("colour_id") if variant is not None else None
+        popup = tk.Toplevel(self.root)
+        popup.title("Edit item icon")
+        popup.transient(self.root)
+        popup.resizable(False, False)
+        frame = ttk.Frame(popup, padding=14)
+        frame.pack(fill="both", expand=True)
+        frame.columnconfigure(0, weight=1)
+        ttk.Label(
+            frame,
+            text=f"{item['display_name']} - "
+            + (
+                self.lookup_names["colour"][colour_id]
+                if colour_id is not None
+                else "all colours"
+            ),
+            style="Panel.TLabel",
+            wraplength=300,
+        ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 10))
+        preview = ttk.Label(frame)
+        preview.grid(row=1, column=0, columnspan=2, pady=(0, 10))
+
+        def update_preview():
+            photo = self._icon_for_item(
+                item,
+                colour_id,
+                variant.get("item_uid") if variant is not None else None,
+            )
+            preview.configure(image=photo)
+            preview.image = photo
+
+        def choose_icon():
+            filename = filedialog.askopenfilename(
+                parent=popup,
+                title="Choose an icon image",
+                filetypes=(
+                    ("Image files", "*.webp *.png *.jpg *.jpeg *.bmp *.gif"),
+                    ("All files", "*.*"),
+                ),
+            )
+            if not filename:
+                return
+            try:
+                self._save_custom_icon(item["item_id"], colour_id, Path(filename))
+            except (OSError, ValueError) as error:
+                messagebox.showerror(
+                    "Could not save icon",
+                    str(error),
+                    parent=popup,
+                )
+                return
+            self._refresh_icons_after_edit()
+            update_preview()
+
+        def reset_icon():
+            try:
+                self._remove_custom_icon(item["item_id"], colour_id)
+            except (OSError, ValueError) as error:
+                messagebox.showerror(
+                    "Could not reset icon",
+                    str(error),
+                    parent=popup,
+                )
+                return
+            self._refresh_icons_after_edit()
+            update_preview()
+
+        ttk.Button(
+            frame,
+            text="Choose image...",
+            command=choose_icon,
+        ).grid(row=2, column=0, sticky="ew", padx=(0, 5))
+        ttk.Button(
+            frame,
+            text="Reset to default",
+            command=reset_icon,
+        ).grid(row=2, column=1, sticky="ew", padx=(5, 0))
+        ttk.Label(
+            frame,
+            text="Custom icons are saved at 64x64 and apply to this item and colour.",
+            wraplength=300,
+            style="Muted.TLabel",
+        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        update_preview()
+
+    def _icon_override_key(self, item_id, colour_id):
+        return f"{item_id}:{colour_id if colour_id is not None else '*'}"
+
+    def _load_icon_overrides(self):
+        if self.icon_overrides is not None:
+            return self.icon_overrides
+        override_path = ICON_DIRECTORY / "icon_overrides.json"
+        if not override_path.is_file():
+            self.icon_overrides = {}
+            return self.icon_overrides
+        with override_path.open("r", encoding="utf-8") as file:
+            data = json.load(file)
+        if (
+            not isinstance(data, dict)
+            or data.get("version") != 1
+            or not isinstance(data.get("overrides"), dict)
+            or any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in data["overrides"].items()
+            )
+        ):
+            raise ValueError(f"Invalid icon override file: {override_path}")
+        self.icon_overrides = data["overrides"]
+        return self.icon_overrides
+
+    def _write_icon_overrides(self):
+        override_path = ICON_DIRECTORY / "icon_overrides.json"
+        override_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = override_path.with_suffix(".json.tmp")
+        with temporary_path.open("w", encoding="utf-8") as file:
+            json.dump(
+                {"version": 1, "overrides": self.icon_overrides},
+                file,
+                ensure_ascii=False,
+                indent=2,
+            )
+            file.write("\n")
+        temporary_path.replace(override_path)
+
+    def _save_custom_icon(self, item_id, colour_id, source_path):
+        key = self._icon_override_key(item_id, colour_id)
+        filename_colour = colour_id if colour_id is not None else "default"
+        relative_path = Path("custom") / f"{item_id}-{filename_colour}.webp"
+        destination = ICON_DIRECTORY / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary_path = destination.with_name(
+            f"{destination.stem}.tmp.webp"
+        )
+        try:
+            with Image.open(source_path) as source:
+                image = ImageOps.fit(
+                    source.convert("RGBA"),
+                    (ICON_SIZE, ICON_SIZE),
+                    method=Image.Resampling.LANCZOS,
+                )
+                image.save(temporary_path, format="WEBP", quality=90)
+            temporary_path.replace(destination)
+        except (OSError, ValueError) as error:
+            temporary_path.unlink(missing_ok=True)
+            raise ValueError(f"Could not read image {source_path}: {error}") from error
+
+        self._load_icon_overrides()[key] = relative_path.as_posix()
+        self._write_icon_overrides()
+
+    def _remove_custom_icon(self, item_id, colour_id):
+        overrides = self._load_icon_overrides()
+        key = self._icon_override_key(item_id, colour_id)
+        if key not in overrides and colour_id is not None:
+            key = self._icon_override_key(item_id, None)
+        if key in overrides:
+            del overrides[key]
+            self._write_icon_overrides()
+
+    def _refresh_icons_after_edit(self):
+        self.icon_images.clear()
+        self.icon_overrides = None
+        self.refresh_items()
+        self._refresh_loadout()
+
+    def _custom_icon_path(self, item_id, colour_id):
+        overrides = self._load_icon_overrides()
+        for key in (
+            self._icon_override_key(item_id, colour_id),
+            self._icon_override_key(item_id, None),
+        ):
+            relative_path = overrides.get(key)
+            if relative_path is None:
+                continue
+            candidate = Path(relative_path)
+            if candidate.is_absolute() or ".." in candidate.parts:
+                raise ValueError("Icon overrides must use paths inside the icons folder.")
+            path = (ICON_DIRECTORY / candidate).resolve()
+            if not path.is_relative_to(ICON_DIRECTORY.resolve()):
+                raise ValueError("Icon overrides must use paths inside the icons folder.")
+            return path
+        return None
 
     def _show_slot_hover(self, part_id, event):
         self._cancel_slot_hover_close()
@@ -2619,7 +2883,7 @@ class InventoryApp:
         tk.Label(
             frame,
             text=(
-                f"{self._body_part_label(part_id)} — "
+                f"{self._body_part_label(part_id)} - "
                 f"{len(items)} equipped layer{'s' if len(items) != 1 else ''}"
             ),
             bg=PANEL,
