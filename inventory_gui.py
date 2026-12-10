@@ -1544,6 +1544,17 @@ class InventoryApp:
         custom_path = self._custom_icon_path(item_id, colour_id)
         if custom_path is not None:
             return custom_path
+        if item is not None:
+            for part in item.get("coverage_parts", []):
+                icon_path = (
+                    ICON_DIRECTORY
+                    / "by_id"
+                    / str(part["id"])
+                    / str(item_id)
+                    / f"{item_id}-{colour_id if colour_id is not None else 'default'}.webp"
+                )
+                if icon_path.is_file():
+                    return icon_path
         if colour_id is not None:
             filename = f"{item_id}-{colour_id}.webp"
             direct_path = ICON_DIRECTORY / filename
@@ -2694,6 +2705,7 @@ class InventoryApp:
         ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 10))
         preview = ttk.Label(frame)
         preview.grid(row=1, column=0, columnspan=2, pady=(0, 10))
+        use_override = tk.BooleanVar(value=False)
 
         def update_preview():
             photo = self._icon_for_item(
@@ -2716,7 +2728,12 @@ class InventoryApp:
             if not filename:
                 return
             try:
-                self._save_custom_icon(item["item_id"], colour_id, Path(filename))
+                self._save_item_icon(
+                    item,
+                    colour_id,
+                    Path(filename),
+                    use_override.get(),
+                )
             except (OSError, ValueError) as error:
                 messagebox.showerror(
                     "Could not save icon",
@@ -2729,7 +2746,10 @@ class InventoryApp:
 
         def reset_icon():
             try:
-                self._remove_custom_icon(item["item_id"], colour_id)
+                if use_override.get():
+                    self._remove_custom_icon(item["item_id"], colour_id)
+                else:
+                    self._remove_database_icon(item, colour_id)
             except (OSError, ValueError) as error:
                 messagebox.showerror(
                     "Could not reset icon",
@@ -2750,12 +2770,19 @@ class InventoryApp:
             text="Reset to default",
             command=reset_icon,
         ).grid(row=2, column=1, sticky="ew", padx=(5, 0))
+        ttk.Checkbutton(
+            frame,
+            text="Save as override (instead of database-ID copies)",
+            variable=use_override,
+        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(8, 0))
         ttk.Label(
             frame,
-            text="Custom icons are saved at 64x64 and apply to this item and colour.",
+            text=(
+                "Icons are saved as 64x64 WebP files for this item and colour."
+            ),
             wraplength=300,
             style="Muted.TLabel",
-        ).grid(row=3, column=0, columnspan=2, sticky="w", pady=(10, 0))
+        ).grid(row=4, column=0, columnspan=2, sticky="w", pady=(10, 0))
         update_preview()
 
     def _icon_override_key(self, item_id, colour_id):
@@ -2822,12 +2849,76 @@ class InventoryApp:
         self._load_icon_overrides()[key] = relative_path.as_posix()
         self._write_icon_overrides()
 
+    def _save_item_icon(self, item, colour_id, source_path, use_override):
+        if use_override:
+            self._save_custom_icon(item["item_id"], colour_id, source_path)
+            return
+        part_ids = [
+            part["id"] for part in item.get("coverage_parts", [])
+        ]
+        if not part_ids and item.get("anchor_part_id") is not None:
+            part_ids.append(item["anchor_part_id"])
+        if not part_ids:
+            raise ValueError("This item has no body-part location for its icon.")
+        filename_colour = colour_id if colour_id is not None else "default"
+        image_bytes = self._read_resized_icon(source_path)
+        for part_id in part_ids:
+            destination_directory = (
+                ICON_DIRECTORY
+                / "by_id"
+                / str(part_id)
+                / str(item["item_id"])
+            )
+            destination_directory.mkdir(parents=True, exist_ok=True)
+            destination = (
+                destination_directory
+                / f"{item['item_id']}-{filename_colour}.webp"
+            )
+            destination.write_bytes(image_bytes)
+
+    def _read_resized_icon(self, source_path):
+        from io import BytesIO
+
+        with Image.open(source_path) as source:
+            image = ImageOps.fit(
+                source.convert("RGBA"),
+                (ICON_SIZE, ICON_SIZE),
+                method=Image.Resampling.LANCZOS,
+            )
+            output = BytesIO()
+            image.save(output, format="WEBP", quality=90)
+        return output.getvalue()
+
+    def _remove_database_icon(self, item, colour_id):
+        part_ids = [
+            part["id"] for part in item.get("coverage_parts", [])
+        ]
+        if not part_ids and item.get("anchor_part_id") is not None:
+            part_ids.append(item["anchor_part_id"])
+        filename_colour = colour_id if colour_id is not None else "default"
+        for part_id in part_ids:
+            path = (
+                ICON_DIRECTORY
+                / "by_id"
+                / str(part_id)
+                / str(item["item_id"])
+                / f"{item['item_id']}-{filename_colour}.webp"
+            )
+            path.unlink(missing_ok=True)
+
     def _remove_custom_icon(self, item_id, colour_id):
         overrides = self._load_icon_overrides()
         key = self._icon_override_key(item_id, colour_id)
         if key not in overrides and colour_id is not None:
             key = self._icon_override_key(item_id, None)
         if key in overrides:
+            relative_path = Path(overrides[key])
+            if relative_path.is_absolute() or ".." in relative_path.parts:
+                raise ValueError("Icon overrides must use paths inside the icons folder.")
+            path = (ICON_DIRECTORY / relative_path).resolve()
+            if not path.is_relative_to(ICON_DIRECTORY.resolve()):
+                raise ValueError("Icon overrides must use paths inside the icons folder.")
+            path.unlink(missing_ok=True)
             del overrides[key]
             self._write_icon_overrides()
 

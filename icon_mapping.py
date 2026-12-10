@@ -102,6 +102,61 @@ def load_icon_name_mappings(mapping_path):
     }
 
 
+def load_icon_mapping_records(mapping_path):
+    """Return each icon-to-name row, retaining its description."""
+    mapping_path = Path(mapping_path)
+    if mapping_path.suffix.casefold() == ".json":
+        mappings = load_icon_name_mappings(mapping_path)
+        return [
+            {"icon_id": icon_id, "name": item["name"], "description": ""}
+            for item in mappings.values()
+            for icon_id in item["icon_ids"]
+        ]
+    if mapping_path.read_bytes()[:2] == b"PK":
+        rows = _read_spreadsheet(mapping_path)
+    else:
+        with mapping_path.open("r", encoding="utf-8-sig", newline="") as mapping_file:
+            rows = list(csv.DictReader(mapping_file))
+
+    if not rows:
+        return []
+    headers = {str(key).strip().casefold(): key for key in rows[0]}
+    icon_column = headers.get("iconid")
+    if icon_column is None:
+        raise ValueError(f"Icon mapping file has no IconId column: {mapping_path}")
+    name_columns = [
+        key
+        for normalized, key in headers.items()
+        if normalized == "realitemname"
+        or normalized.startswith("secondrealitemname")
+        or normalized.startswith("thirdrealitemname")
+        or normalized.startswith("fourthrealitemname")
+    ]
+    description_column = headers.get("description")
+
+    records = []
+    for row in rows:
+        icon_id = str(row.get(icon_column, "") or "").strip()
+        if not icon_id:
+            continue
+        for column in name_columns:
+            name = str(row.get(column, "") or "").strip()
+            if not name:
+                continue
+            records.append(
+                {
+                    "icon_id": icon_id,
+                    "name": name,
+                    "description": (
+                        str(row.get(description_column, "") or "").strip()
+                        if description_column is not None
+                        else ""
+                    ),
+                }
+            )
+    return records
+
+
 def _read_spreadsheet(mapping_path):
     with zipfile.ZipFile(mapping_path) as workbook:
         shared_strings = []

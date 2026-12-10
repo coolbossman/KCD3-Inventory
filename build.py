@@ -74,7 +74,11 @@ def create_packaged_stats_cache(source_path, cache_path):
 
 
 def copy_icon_subfolders(source_directory, destination_directory):
-    part_folders = [path for path in source_directory.iterdir() if path.is_dir()]
+    part_folders = [
+        path
+        for path in source_directory.iterdir()
+        if path.is_dir() and path.name not in ("by_id", "custom")
+    ]
     item_folders = [
         item_folder
         for part_folder in part_folders
@@ -107,6 +111,13 @@ def copy_icon_subfolders(source_directory, destination_directory):
         shutil.copytree(
             custom_icon_directory,
             destination_directory / "custom",
+            dirs_exist_ok=True,
+        )
+    database_icon_directory = source_directory / "by_id"
+    if database_icon_directory.is_dir():
+        shutil.copytree(
+            database_icon_directory,
+            destination_directory / "by_id",
             dirs_exist_ok=True,
         )
 
@@ -207,8 +218,11 @@ def main():
     )
 
     copy_icon_subfolders(ROOT_DIRECTORY / "icons", package_directory / "icons")
+    mapping_source = ROOT_DIRECTORY / "icons" / "iconid2.csv"
+    if not mapping_source.is_file():
+        mapping_source = ROOT_DIRECTORY / "icons" / "iconid.csv"
     write_icon_name_map(
-        ROOT_DIRECTORY / "icons" / "iconid.csv",
+        mapping_source,
         package_directory / "icons" / "icon_name_map.json",
     )
     icon_overrides_path = ROOT_DIRECTORY / "icons" / "icon_overrides.json"

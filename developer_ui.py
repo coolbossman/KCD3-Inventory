@@ -3,12 +3,23 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from app_paths import APP_DIRECTORY, IS_FROZEN
-from database_admin import analyze_icon_items, write_icon_item_report
+from icon_assets import (
+    analyze_database_icon_import,
+    write_database_icon_report,
+)
 from inventory_data import DATABASE_PATH, recreate_stats_table
 
 
-MAPPING_PATH = APP_DIRECTORY / "icons" / (
-    "icon_name_map.json" if IS_FROZEN else "iconid.csv"
+SOURCE_MAPPING_PATH = APP_DIRECTORY / "icons" / "iconid2.csv"
+LEGACY_MAPPING_PATH = APP_DIRECTORY / "icons" / "iconid.csv"
+MAPPING_PATH = (
+    APP_DIRECTORY / "icons" / "icon_name_map.json"
+    if IS_FROZEN
+    else (
+        SOURCE_MAPPING_PATH
+        if SOURCE_MAPPING_PATH.is_file()
+        else LEGACY_MAPPING_PATH
+    )
 )
 REPORT_PATH = APP_DIRECTORY / "icons" / "iconid_import_report.csv"
 
@@ -541,7 +552,7 @@ class IconMappingReviewWindow:
         self.window.geometry("900x620")
         self.window.minsize(680, 440)
         self.window.transient(parent)
-        self.results = analyze_icon_items(DATABASE_PATH, MAPPING_PATH)
+        self.results = analyze_database_icon_import(DATABASE_PATH, MAPPING_PATH)
         self._build()
 
     def _build(self):
@@ -619,7 +630,7 @@ class IconMappingReviewWindow:
         if not filename:
             return
         try:
-            write_icon_item_report(self.results, filename)
+            write_database_icon_report(self.results, filename)
         except OSError as error:
             messagebox.showerror(
                 "Could not export report",

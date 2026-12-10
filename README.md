@@ -15,19 +15,20 @@ reverses the order. Expand an item row to browse its available colours. Choose
 quality and thickness in the variant controls below the catalogue; those controls
 also let you change colour and show the selected variant's stats.
 
-Exact item-and-colour icons can be named `itemid-colourid.webp`, for example
-`49-6.webp`; these take priority over the internal-name assets. The Kastenbrust
-(item 49) test icon is `icons/49-6.webp`. Existing KCD2-style icons are also
-copied into `icons/BodyPart/Item/` folders. The original files are kept in place;
-the copies move the item prefix into the folder name, for example
-`icons/Body/GambesonLong01/m01_C3_icon.webp`. The GUI matches these by item-name
-tokens and body-part folder. Their internal palette codes are not mapped to the
-database colour IDs, so these copies provide a generic item image; use numeric
-`itemid-colourid.webp` names when an exact colour-specific image is available.
-Pillow is required to read WebP files.
+Database-ID icons use
+`icons/by_id/{BodyPartId}/{ItemId}/{ItemId}-{ColourId}.webp`. The application
+looks these up before the older root-level `itemid-colourid.webp` images and
+KCD2-style source folders. The full body-part ID table and naming scheme are
+documented in [`icons/README.md`](icons/README.md). Original KCD2 WebPs remain
+under their existing folders. Run `generate_database_icon_assets()` from
+`icon_assets.py` to copy the mapped source icon whose average visible colour is
+closest to each item's available database colour. Generated icons are 64x64;
+existing files are preserved by default.
+
 Right-click an item in the catalogue or an equipped slot to open the icon editor.
-Choose an image to save a 64x64 WebP override for that item and colour; overrides
-are stored under `icons/custom/` and indexed by `icons/icon_overrides.json`.
+Choose an image to save 64x64 WebP copies in the database-ID folders by default.
+Check **Save as override** to instead store the icon in `icons/custom/` and index
+it in `icons/icon_overrides.json`. Pillow is required to read and write WebP files.
 
 Equipped body slots show the icon and details for the outermost equipped item
 (highest layer ID). Hover over a slot to see the icons and variants of every item
@@ -89,23 +90,23 @@ hidden unless Dev Mode is enabled.
 Dev Mode adds an item editor for creating, editing, and deleting rows in the
 SQLite `Item` table. It also lets you create `ParentItem` groups. Saves are held
 in a local database transaction while the editor is open; closing the editor
-commits the changes and regenerates stats once. The mapping review lists names
-from `icons/iconid.csv` that are already represented, safely inferred, or need
-review. The supplied file
-has an `.xlsx` workbook format despite its `.csv` filename. Predicted records are
-marked in the `ItemEstimate` table and include notes about inferred category,
-material, coverage, and area. Items whose category or coverage cannot be
-determined confidently are left for review rather than inserted with guesses.
+commits the changes and regenerates stats once. The mapping review reads `icons/iconid2.csv` (falling back to `iconid.csv` when
+the newer file is absent) and reports names that exist, have estimated rows, or
+need review. Imported estimates are marked in `ItemEstimate` with notes about
+inferred category, material, coverage, and area. These are predictions, not
+authoritative game data. Items whose category or coverage cannot be determined
+are left for review rather than inserted with guesses.
 
 The five **Outfit** buttons switch between independent armour, weapon, and belt
 loadouts in the editor. Use **Save to file...** and **Load from file...** to export or
 restore an outfit as JSON. Files are checked against the current item and variant
 database before they replace the active outfit.
 
-The **Weapons & Belt** tab provides a small built-in sample catalogue with main-
-hand, off-hand, ranged, quiver, belt, and two pouch slots. Its sample damage,
-reach, and weight values are illustrative only; they are not read from the item
-database.
+The **Weapons & Belt** tab provides a searchable, category-grouped and sortable
+sample catalogue with main-hand, off-hand, ranged, quiver, belt, and two pouch
+slots. Drag a catalogue item onto a compatible slot or select it from the slot
+dropdown. Its sample damage, reach, and weight values are illustrative only;
+they are not read from the item database.
 
 The window opens at a size that fits the current screen and adjusts its font and
 icon scale when resized. The GUI uses an installed Unifraktur/Blackletter family

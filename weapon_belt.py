@@ -223,44 +223,54 @@ class WeaponBeltPanel:
         catalogue = ttk.Frame(self.frame, style="Panel.TFrame")
         catalogue.grid(row=1, column=0, sticky="nsew", padx=(0, 10), pady=(12, 0))
         catalogue.columnconfigure(0, weight=1)
-        catalogue.rowconfigure(0, weight=1)
+        catalogue.rowconfigure(1, weight=1)
         self.item_tree = ttk.Treeview(
             catalogue,
             columns=("type", "damage", "reach", "weight"),
             show="tree headings",
             selectmode="browse",
         )
-        self.item_tree.heading("#0", text="Equipment")
-        self.item_tree.heading("type", text="Type")
-        self.item_tree.heading("damage", text="Damage")
-        self.item_tree.heading("reach", text="Reach")
-        self.item_tree.heading("weight", text="kg")
+        self.item_tree.heading(
+            "#0",
+            text="Equipment",
+            command=partial(self._sort_items, "#0"),
+        )
+        for column, heading in (
+            ("type", "Type"),
+            ("damage", "Damage"),
+            ("reach", "Reach"),
+            ("weight", "kg"),
+        ):
+            self.item_tree.heading(
+                column,
+                text=heading,
+                command=partial(self._sort_items, column),
+            )
         self.item_tree.column("#0", width=220, minwidth=140)
         self.item_tree.column("type", width=100, minwidth=80)
         self.item_tree.column("damage", width=80, anchor="e")
         self.item_tree.column("reach", width=70, anchor="e")
         self.item_tree.column("weight", width=70, anchor="e")
-        for item in WEAPON_BELT_ITEMS:
-            self.item_tree.insert(
-                "",
-                "end",
-                iid=item["id"],
-                text=item["name"],
-                values=(
-                    item["type"].replace("_", " ").title(),
-                    f"{item['damage']:.1f}" if item["damage"] else "N/A",
-                    str(item["reach"]) if item["reach"] else "N/A",
-                    f"{item['weight']:.1f}",
-                ),
-            )
+        self.search_var = tk.StringVar()
+        ttk.Entry(catalogue, textvariable=self.search_var).grid(
+            row=0,
+            column=0,
+            sticky="new",
+            pady=(0, 4),
+        )
+        self.search_var.trace_add("write", self._render_items)
+        self._sort_state = {}
+        self._render_items()
         self.item_tree.bind("<<TreeviewSelect>>", self._show_item_details)
-        self.item_tree.grid(row=0, column=0, sticky="nsew")
+        self.item_tree.bind("<ButtonPress-1>", self._start_drag)
+        self.item_tree.bind("<ButtonRelease-1>", self._finish_drag)
+        self.item_tree.grid(row=1, column=0, sticky="nsew")
         scrollbar = ttk.Scrollbar(
             catalogue,
             orient="vertical",
             command=self.item_tree.yview,
         )
-        scrollbar.grid(row=0, column=1, sticky="ns")
+        scrollbar.grid(row=1, column=1, sticky="ns")
         self.item_tree.configure(yscrollcommand=scrollbar.set)
         self.item_details = ttk.Label(
             catalogue,
@@ -269,7 +279,7 @@ class WeaponBeltPanel:
             wraplength=500,
             justify="left",
         )
-        self.item_details.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        self.item_details.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(8, 0))
 
         slots_frame = ttk.Frame(self.frame, style="Panel.TFrame")
         slots_frame.grid(row=1, column=1, sticky="nsew", pady=(12, 0))
@@ -288,6 +298,7 @@ class WeaponBeltPanel:
                 textvariable=variable,
                 state="readonly",
             )
+            combo.slot_id = slot["id"]
             combo.grid(row=row, column=1, sticky="ew", pady=3)
             combo.bind(
                 "<<ComboboxSelected>>",
@@ -309,9 +320,87 @@ class WeaponBeltPanel:
             combo.configure(values=tuple(labels))
         self.set_equipment(equipment)
 
+    def _render_items(self, *_):
+        query = self.search_var.get().casefold().strip()
+        for child in self.item_tree.get_children():
+            self.item_tree.delete(child)
+        groups = {}
+        for item in WEAPON_BELT_ITEMS:
+            if query and query not in " ".join(
+                (
+                    item["name"],
+                    item["type"],
+                    item["description"],
+                    str(item["damage"]),
+                    str(item["reach"]),
+                    str(item["weight"]),
+                )
+            ).casefold():
+                continue
+            group = item["type"]
+            if group not in groups:
+                groups[group] = self.item_tree.insert(
+                    "",
+                    "end",
+                    iid=f"group:{group}",
+                    text=group.replace("_", " ").title(),
+                    open=True,
+                )
+            self.item_tree.insert(
+                groups[group],
+                "end",
+                iid=item["id"],
+                text=item["name"],
+                values=(
+                    group.replace("_", " ").title(),
+                    f"{item['damage']:.1f}" if item["damage"] else "N/A",
+                    str(item["reach"]) if item["reach"] else "N/A",
+                    f"{item['weight']:.1f}",
+                ),
+            )
+
+    def _sort_items(self, column):
+        reverse = self._sort_state.get(column, False)
+        self._sort_state[column] = not reverse
+        indices = {
+            "#0": lambda item: item["name"].casefold(),
+            "type": lambda item: item["type"].casefold(),
+            "damage": lambda item: item["damage"],
+            "reach": lambda item: item["reach"],
+            "weight": lambda item: item["weight"],
+        }
+        for group in self.item_tree.get_children():
+            children = list(self.item_tree.get_children(group))
+            children.sort(
+                key=lambda item_id: indices[column](ITEMS_BY_ID[item_id]),
+                reverse=reverse,
+            )
+            for index, item_id in enumerate(children):
+                self.item_tree.move(item_id, group, index)
+
+    def _start_drag(self, event):
+        item_id = self.item_tree.identify_row(event.y)
+        self.drag_item_id = item_id if item_id in ITEMS_BY_ID else None
+        if self.drag_item_id:
+            self.item_tree.selection_set(self.drag_item_id)
+
+    def _finish_drag(self, _event):
+        item_id = getattr(self, "drag_item_id", None)
+        self.drag_item_id = None
+        if item_id is None:
+            return
+        target = self.frame.winfo_containing(
+            self.frame.winfo_pointerx(),
+            self.frame.winfo_pointery(),
+        )
+        while target is not None and not hasattr(target, "slot_id"):
+            target = getattr(target, "master", None)
+        if target is not None:
+            self._equip_item(target.slot_id, item_id)
+
     def _show_item_details(self, *_):
         selection = self.item_tree.selection()
-        if not selection:
+        if not selection or selection[0] not in ITEMS_BY_ID:
             return
         item = ITEMS_BY_ID[selection[0]]
         self.item_details.configure(
@@ -325,10 +414,18 @@ class WeaponBeltPanel:
     def _on_slot_changed(self, slot_id, *_):
         labels = self.slot_options[slot_id]
         selected = labels.get(self.slot_vars[slot_id].get())
-        if selected is None:
-            self.equipment.pop(slot_id, None)
+        self._equip_item(slot_id, selected)
+
+    def _equip_item(self, slot_id, item_id):
+        if item_id is not None:
+            slot = SLOTS_BY_ID[slot_id]
+            item = ITEMS_BY_ID[item_id]
+            if item["type"] not in slot["accepts"]:
+                return
+            self.equipment[slot_id] = item_id
         else:
-            self.equipment[slot_id] = selected
+            self.equipment.pop(slot_id, None)
+        self.set_equipment(self.equipment)
         self.on_change(dict(self.equipment))
 
     def set_equipment(self, equipment):
