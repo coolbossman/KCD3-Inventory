@@ -1,0 +1,141 @@
+﻿IconId,RealItemName,SecondRealItemName,ThirdRealItemName,Description
+ArmPlate02,Milanese Plate Spaulders,Milanese Plate Rerebraces,Milanese Plate Vambraces,
+ArmPlate04,Nuremberg Plate Spaulders,Nuremberg Plate Rerebraces,Nuremberg Plate Vambraces,
+ArmPlate05,Magdeburg Plate Spaulders,Magdeburg Plate Rerebraces,Magdeburg Plate Vambraces,
+ArmPlate06,Kuttenberg Plate Spaulders,Kuttenberg Plate Rerebraces,Kuttenberg Plate Vambraces,
+BrigandineArm01,Laminar Brigandine Rerebraces,Laminar Brigandine Vambraces,,
+BrigandineArm02,Plain Brigandine Rerebraces,Plain Brigandine Vambraces,,
+BrigandineArm03,Plain Brigandine Rerebraces,Plain Brigandine Vambraces,,
+BrigandineArm05,Silesian Brigandine Rerebraces,Silesian Brigandine Vambraces,Saxon Brigandine Spaulders,
+Brigandine01,Simple Brigandine,,,
+Brigandine02,Bandit Brigandine,,,
+Brigandine03,Saxon Brigandine,,,
+Brigandine05,Milanese Brigandine,,,
+Brigandine10,Smooth Plate Cuirass,,,
+Caftan01,Long Simple Inner Caftan,Long Simple Outer Caftan,,Inner or outer garment with coverage 'gown'
+Caftan02,Long Lavish Inner Caftan,Long Lavish Outer Caftan,,Inner or outer garment with coverage 'gown'
+Caftan03,Long Fastened Inner Caftan,Long Fastened Outer Caftan,,Inner or outer garment with coverage 'gown'
+Caftan04,Long Riding Inner Caftan,Long Riding Outer Caftan,,Inner or outer garment with coverage 'gown'
+Caftan05,Long Quilted Inner Caftan,Long Quilted Outer Caftan,,"Inner or outer garment with coverage 'gown', thicker and more defensive"
+Cuirass04,Mended Smooth Plate Cuirass,,,
+Cuirass05,Plate Cuirass with Stop Rib,,,
+Cuirass06,Rusted Plate Smooth Cuirass,,,
+Cuirass09,Plackart + Brigandine,,,"Lower cuirass section is plate, upper area near armpits is brigandine"
+TunicLong01,Long-sleeved Long Tunic,,,Cloth long shirt
+TunicLong02,Long-sleeved Long Tunic with Apron,,,Cloth long shirt
+TunicLong03,Short-sleeved Long Tunic with Apron,,,Cloth long t-shirt
+TunicLong04,Short-sleeved Long Tunic,,,Cloth long t-shirt
+TunicLong05,Long-sleeved Ragged Short Tunic,,,Cloth shirt
+TunicShort01,Long-sleeved Short Tunic,,,Cloth shirt
+TunicShort02,Bunched-sleeved Short Tunic,,,Cloth shirt
+TunicShort03,Long-sleeved Short Tunic,,,Cloth shirt
+TunicShort04,Long-sleeved Pourpointed Short Tunic,,,Cloth shirt
+TunicShort05,Short-sleeved Short Tunic with Apron,,,Cloth t-shirt
+TunicShort06,Short-sleeved Short Tunic,,,Cloth t-shirt
+TunicShort07,Long-sleeved Ragged Short Tunic,,,Cloth shirt
+TunicShort08,Long-sleeved Fine Short Tunic,,,Cloth shirt
+TunicShortLegate,Legate's Tunic,,,
+Waffenrock01,Hemmed Sleeveless Waffenrock,,,Cloth sleeveless shirt
+Waffenrock02,Simple Sleeveless Waffenrock,,,Cloth sleeveless shirt
+Waffenrock03,Hemmed Sleeveless Waffenrock,,,Cloth sleeveless shirt
+Waffenrock04,Ornate Sleeveless Waffenrock,,,Cloth sleeveless shirt
+Waffenrock08,Short-sleeved Waffenrock,,,Cloth t-shirt
+Waffenrock09,Knight's Sleeveless Waffenrock,,,Cloth sleeveless shirt
+WaffenrockScaring,Hemmed Sleeveless Waffenrock,,,Cloth sleeveless shirt
+BootsAnkle01,Casual Leather Boots,,,
+BootsAnkle03,Casual Leather Boots,,,
+BootsAnkle05,Simple Leather Boots,,,
+BootsAnkle06,Jester Leather Shoes,,,
+Shoes01,Simple Leather Shoes,,,
+Shoes03,Soft Leather Shoes,,,
+Shoes04,Fine Leather Shoes,,,
+Shoes05,Pointed Leather Shoes,,,
+LegsPadded05,Over-Knee Boots,,,
+Gloves01,Hunting Gloves,,,
+Gloves02,Leather Mitten Gloves,,,
+Gloves05,Riding Gloves,,,
+Gloves06,Noble Gloves,,,
+Gloves07,Riding Gloves,,,
+HandWrap01,Cloth Hand Wrap,,,
+BascinetVisor02,Hounskull Bascinet,,,
+BascinetVisor03,Hounskull Bascinet,,,
+BascinetVisor04,Hounskull Bascinet,,,
+BascinetVisor07,Hounskull Bascinet,,,
+BascinetVisorScaring,Hounskull Bascinet,,,
+Cap01,Round Cap,,,
+Cap02,Frilled Cap,,,
+Cap03,Felt Cap,,,
+Cap04,Wide Straw Hat,,,
+Cap05,Baggy Cap,,,
+Cap06,Cuman Leather Hat,,,
+Cap07,Embroidered Chaperon,,,
+Cap08,Burgundian Hat,,,
+Cap09,Simple Bycocket,,,
+Cap10,Embroidered Bycocket,,,
+Cap11,Work Scarf,,,
+Cap12,Wanderer's Hat,,,
+Cap13,Tall Cuman Cap,,,
+Cap14,Feathered Bycocket,,,
+Cap15,Narrow Straw Hat,,,
+Cap16,Headscarf,,,
+Cap17,Bohemian Cap,,,
+Cap18,Noble Bycocket,,,
+Cap19,Miner's Cap,,,
+Cap21,Silesian Cap,,,
+Cap22,Brooched Chaperon,,,
+Cap23,Burgher Bycocket,,,
+Cap24,Long Bycocket,,,
+Cap25,Simple Chaperon,,,
+Cap26,Fur-lined Hat,,,
+Cap27,Felt Hat,,,
+Cap28,Judenhut,,,
+Cap29,Miner's Hat,,,
+Cap30,Wide Brimmed Hat,,,
+Cap31,Ribboned Straw Hat,,,
+Cap32,Old Straw Hat,,,
+Cap33,Courtier's Bycocket,,,
+Cap34,Noble Chaperon,,,
+Cap35,Embroidered Bycocket,,,
+CapLegate,Wide Brimmed Hat,,,
+CoifCap01,Simple Coif,,,
+CoifLarge01,Tournament Padded Hood,,,
+CoifLarge02,Battle Padded Hood,,,
+CoifMail01,Maille Coif,,,
+CoifMail02,Padded Maille Hood,,,
+CoifSmall01,Padded Coif,,,
+CoifSmall02,Crude Padded Coif,,,
+CoifSmall03,Battle Padded Coif,,,
+KettleHat01,Simple Kettle Hat,,,
+KettleHat02,Composite Kettle Hat,,,
+KettleHat03,Spined Kettle Hat,,,
+KettleHat04,Beaked Kettle Hat,,,
+KettleHat05,Bell-Shaped Kettle Hat,,,
+KettleHat06,Tall Kettle Hat,,,
+KettleHat07,Pointed Tall Kettle Hat,,,
+KettleHat08,Saxon Kettle Hat,,,
+KettleHat09,Rounded Kettle Hat,,,
+SkullCap01,Mended Skullcap,,,
+SkullCap03,Scalecap Skullcap,,,
+SkullCap04,Cervelliere with rondels,,,
+Hood01,Simple Hood,,,
+Hood02,Courtier's Hood,,,
+Hood03,Brocaded Hood,,,
+Hood04,Beggar's Hood,,,
+Hood05,Burgher Hood,,,
+Hood06,Embroidered Hood,,,
+Hood07,Wanderer's Hood,,,
+Hood08,Miner Hood,,,
+Hood09,Cleric Hood,,,
+Hood11,Servant Hood,,,
+Hood12,Noble Hood,,,
+Hood13,Brocaded Hood,,,
+HoodGodwin,Simple Hood,,,
+HoodLegate,Legate's Hood,,,
+PlagueSuit,Plague Mask,,,
+Waffenrock01,Hemmed Sleeveless Waffenrock,,,Cloth garment covering torso and waist
+Waffenrock03,Hemmed Sleeveless Waffenrock,,,Cloth garment covering torso and waist
+WaffenrockScaring,Hemmed Sleeveless Waffenrock,,,Cloth garment covering torso and waist
+Waffenrock02,Simple Sleeveless Waffenrock,,,Cloth garment covering torso and waist
+Waffenrock04,Ornate Sleeveless Waffenrock,,,Cloth garment covering torso and waist
+Waffenrock08,Short-sleeved Waffenrock,,,"Cloth garment covering torso, waist and shoulders"
+Waffenrock09,Knight's Sleeveless Waffenrock,,,Cloth garment covering torso and waist

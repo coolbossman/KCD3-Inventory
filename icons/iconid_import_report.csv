@@ -1,235 +1,235 @@
 ﻿item_name,icon_ids,status,reason
-Baggy Cap,Cap05,review,No unique category rule matched this name.
-Bandit Brigandine,Brigandine02,review,No unique category rule matched this name.
-Bascinet Bretache,BascinetOpen03,exists,Matched an existing item identity.
-Battle Padded Coif,CoifSmall03,review,No unique category rule matched this name.
-Battle Padded Hood,CoifLarge02,review,No unique category rule matched this name.
-Bavarian Plate Cuisses,LegsPlate01,exists,Matched an existing item identity.
-Bavarian Plate Greaves,LegsBrigandine04; LegsPlate01,exists,Matched an existing item identity.
-Bavarian Sabatons,LegsPlate01,predicted,Predicted entry from icon mapping. Category=Sabatons; material=Plate; coverageId=19; areaM2=0.12 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Beaked Kettle Hat,KettleHat04,review,No unique category rule matched this name.
-Beggar's Hood,Hood04,review,No unique category rule matched this name.
-Beggar's Separate Hose,HoseSeparate04,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Bell-Shaped Bascinet,BascinetOpen02,review,No unique category rule matched this name.
-Bell-Shaped Kettle Hat,KettleHat05,review,No unique category rule matched this name.
-Bohemian Cap,Cap17,review,No unique category rule matched this name.
-Bollock Couters,ArmPlate05,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Bollock Plate Poleyns,LegsPlate01; LegsPlate02; LegsPlate07; LegsPlate08; LegsPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Brigandine Culets,Brigandine05,predicted,Predicted entry from icon mapping. Category=Culets; material=Brigandine; coverageId=0; areaM2=0.12 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Brigandine Faulds,Brigandine05,predicted,Predicted entry from icon mapping. Category=Faulds; material=Brigandine; coverageId=0; areaM2=0.2 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Brocaded Hood,Hood03; Hood13,review,No unique category rule matched this name.
-Brooched Chaperon,Cap22,review,No unique category rule matched this name.
-Bulbed Bascinet,BascinetOpen08,review,No unique category rule matched this name.
-Bunched-sleeved Short Tunic,TunicShort02,review,No unique category rule matched this name.
-Burgher Bycocket,Cap23,review,No unique category rule matched this name.
-Burgher Hood,Hood05,review,No unique category rule matched this name.
-Burgundian Hat,Cap08,review,No unique category rule matched this name.
-Casual Boots,BootsAnkle01; BootsAnkle03; BootsAnkle05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Cervelliere Skullcap,SkullCap02,review,No unique category rule matched this name.
-Cervelliere with rondels,SkullCap04,review,No unique category rule matched this name.
-Circle Leaf Couters,BrigandineArm05,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Cleric Hood,Hood09,review,No unique category rule matched this name.
-Composite Kettle Hat,KettleHat02,review,No unique category rule matched this name.
-Concave Plate Poleyns,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Convex Plate Poleyns,LegsPlate03; LegsPlate04; LegsPlate06,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Courtier's Boots,BootsAnkle04,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Courtier's Bycocket,Cap33,review,No unique category rule matched this name.
-Courtier's Hood,Hood02,review,No unique category rule matched this name.
-Courtier's Joined Hose,HoseJoined02,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Crude Padded Coif,CoifSmall02,review,No unique category rule matched this name.
+Smooth Cuirass,Brigandine10,review,Category 'Cuirass' uses multiple materials.
+Mended Smooth Cuirass,Cuirass04,review,Category 'Cuirass' uses multiple materials.
+Plate Couters (with rondel),ArmPlate01,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the item name. Style/tier inferred from name when available.
 Cuirass with Stop Rib,Cuirass05,review,Category 'Cuirass' uses multiple materials.
-Cuman Boots,BootsKnee05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Cuman Leather Hat,Cap06,review,No unique category rule matched this name.
-Dagged Brigandine Culets,Brigandine03; Brigandine10; CuirassBrunswig,predicted,Predicted entry from icon mapping. Category=Culets; material=Brigandine; coverageId=0; areaM2=0.12 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Dagged Brigandine Faulds,Brigandine03; Brigandine10; CuirassBrunswig,predicted,Predicted entry from icon mapping. Category=Faulds; material=Brigandine; coverageId=0; areaM2=0.2 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Embroidered Bycocket,Cap10; Cap35,review,No unique category rule matched this name.
-Embroidered Chaperon,Cap07,review,No unique category rule matched this name.
-Embroidered Hood,Hood06,review,No unique category rule matched this name.
-Feathered Bycocket,Cap14,review,No unique category rule matched this name.
-Felt Cap,Cap03,review,No unique category rule matched this name.
-Felt Hat,Cap27,review,No unique category rule matched this name.
-Fine Shoes,Shoes04,review,Category 'Shoes' uses multiple materials.
-Flat Plate Poleyns,LegsBrigandine03; LegsBrigandine04; LegsPlate05,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Frilled Cap,Cap02,review,No unique category rule matched this name.
-Fur-lined Hat,Cap26,review,No unique category rule matched this name.
-Greathelm,BascinetVisorBrunswig,exists,Matched an existing item identity.
-Hand Wrap,HandWrap01,review,Category 'Gloves' uses multiple materials.
-Headscarf,Cap16,review,No unique category rule matched this name.
-Hemmed Sleeveless Waffenrock,Waffenrock01; Waffenrock03; WaffenrockScaring,review,Category 'Outer Garment' has no unique coverage mapping.
-High Boots,BootsKnee04,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Hounskull Bascinet,BascinetVisor02; BascinetVisor03; BascinetVisor04; BascinetVisor07; BascinetVisorScaring,review,No unique category rule matched this name.
-Hourglass Plate Gauntlets,Gauntlets01,exists,Matched an existing item identity.
-Hunter's Boots,BootsKnee06,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Hunting Gloves,Gloves01,review,Category 'Gloves' uses multiple materials.
-Jester Shoes,BootsAnkle06,review,Category 'Shoes' uses multiple materials.
-Joined Hose,HoseJoined01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Judenhut,Cap28,review,No unique category rule matched this name.
-Kastenbrust,Cuirass08,exists,Matched an existing item identity.
-Klappvisier Bascinet,BascinetVisor01,review,No unique category rule matched this name.
-Knight's Sleeveless Waffenrock,Waffenrock09,review,Category 'Outer Garment' has no unique coverage mapping.
-Kuttenberg Cuirass,Cuirass10,exists,Matched an existing item identity.
-Kuttenberg Plate Cuisses,LegsPlate08,exists,Matched an existing item identity.
-Kuttenberg Plate Greaves,LegsPlate08,exists,Matched an existing item identity.
-Kuttenberg Rerebraces,ArmPlate06,review,Category 'Rerebraces' uses multiple materials.
-Kuttenberg Spaulders,ArmPlate06,review,Category 'Spaulders' uses multiple materials.
-Kuttenberg Vambraces,ArmPlate06,review,Category 'Vambraces' uses multiple materials.
-Laminar Rerebraces,BrigandineArm01,review,Category 'Rerebraces' uses multiple materials.
-Laminar Vambraces,BrigandineArm01,review,Category 'Vambraces' uses multiple materials.
+Rusted Smooth Cuirass,Cuirass06,review,Category 'Cuirass' uses multiple materials.
 Leaf-Shaped Couters,ArmPlate02; ArmPlate04; ArmPlate06; ArmPlateBrunswig; BrigandineArm02; BrigandineArm03; BrigandineArm06,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Legate's Hood,HoodLegate,review,No unique category rule matched this name.
-Legate's Tunic,TunicShortLegate,review,No unique category rule matched this name.
-Long Bycocket,Cap24,review,No unique category rule matched this name.
-Long Fastened Inner Caftan,Caftan03,review,No unique category rule matched this name.
-Long Fastened Outer Caftan,Caftan03,review,No unique category rule matched this name.
-Long Inner Pourpoint,GambesonLong03; GambesonLong05,review,No unique category rule matched this name.
-Long Lavish Inner Caftan,Caftan02,review,No unique category rule matched this name.
-Long Lavish Outer Caftan,Caftan02,review,No unique category rule matched this name.
-Long Noble Inner Gambeson,GambesonLong04,review,No unique category rule matched this name.
-Long Outer Pourpoint,GambesonLong03,review,No unique category rule matched this name.
-Long Quilted Inner Caftan,Caftan05,review,No unique category rule matched this name.
-Long Quilted Outer Caftan,Caftan05,review,No unique category rule matched this name.
-Long Riding Inner Caftan,Caftan04,review,No unique category rule matched this name.
-Long Riding Outer Caftan,Caftan04,review,No unique category rule matched this name.
-Long Simple Inner Caftan,Caftan01,review,No unique category rule matched this name.
-Long Simple Inner Gambeson,GambesonLong01; GambesonLongGodwin,review,No unique category rule matched this name.
-Long Simple Outer Caftan,Caftan01,review,No unique category rule matched this name.
-Long-sleeved Fine Short Tunic,TunicShort08,review,No unique category rule matched this name.
-Long-sleeved Haubergon,MailShort01,review,No unique category rule matched this name.
-Long-sleeved Hauberk,MailLong01,review,Category 'Maille' has no unique coverage mapping.
-Long-sleeved Long Tunic,TunicLong01,review,No unique category rule matched this name.
-Long-sleeved Long Tunic with Apron,TunicLong02,review,No unique category rule matched this name.
-Long-sleeved Pourpointed Short Tunic,TunicShort04,review,No unique category rule matched this name.
-Long-sleeved Ragged Short Tunic,TunicLong05; TunicShort07,review,No unique category rule matched this name.
-Long-sleeved Short Tunic,TunicShort01; TunicShort03,review,No unique category rule matched this name.
-Loose Hose,HoseLoose01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Magdeburg Cuirass,Cuirass02,exists,Matched an existing item identity.
-Magdeburg Rerebraces,ArmPlate05,review,Category 'Rerebraces' uses multiple materials.
-Magdeburg Spaulders,ArmPlate05,review,Category 'Spaulders' uses multiple materials.
-Magdeburg Vambraces,ArmPlate05,review,Category 'Vambraces' uses multiple materials.
-Maille Aventail,BascinetOpen03; BascinetOpen06; BascinetOpen07; BascinetOpen08; BascinetOpen10; BascinetVisor01; BascinetVisor02; BascinetVisor03; BascinetVisor04; BascinetVisor05; BascinetVisor06; BascinetVisor07; BascinetVisorScaring,predicted,Predicted entry from icon mapping. Category=Aventail; material=Maille; coverageId=0; areaM2=0.15 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Maille Coif,CoifMail01,review,Category 'Maille' has no unique coverage mapping.
-Maille Collar Mantle,CollarChain02,predicted,Predicted entry from icon mapping. Category=Collar; material=Maille; coverageId=3; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Maille Collar Standard,CollarChain01,predicted,Predicted entry from icon mapping. Category=Collar; material=Maille; coverageId=3; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Maille Gauntlets,Gauntlets03,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Maille; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Meissen Plate Gauntlets,GauntletsBrunswig,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Plate; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Plate Couters,ArmPlate03,exists,Matched an existing item identity.
+Bollock Couters,ArmPlate05,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Hunting Gloves,Gloves01,review,Category 'Gloves' uses multiple materials.
+Mittens,Gloves02,review,Category 'Gloves' uses multiple materials.
 Meissen Plate Rerebraces,ArmPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Rerebraces; material=Plate; coverageId=9; areaM2=0.15 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Riding Gloves,Gloves05; Gloves07,review,Category 'Gloves' uses multiple materials.
+Noble Gloves,Gloves06,review,Category 'Gloves' uses multiple materials.
+Hand Wrap,HandWrap01,review,Category 'Gloves' uses multiple materials.
 Meissen Plate Spaulders,ArmPlateBrunswig,exists,Matched an existing item identity.
 Meissen Plate Vambraces,ArmPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Vambraces; material=Plate; coverageId=11; areaM2=0.14 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Mended Skullcap,SkullCap01,review,No unique category rule matched this name.
-Mended Smooth Cuirass,Cuirass04,review,Category 'Cuirass' uses multiple materials.
-Milanese Brigandine,Brigandine05,review,No unique category rule matched this name.
-Milanese Cuirass,Cuirass03,exists,Matched an existing item identity.
-Milanese Plate Cuisses,LegsPlate02,exists,Matched an existing item identity.
-Milanese Plate Gauntlets,Gauntlets02,exists,Matched an existing item identity.
-Milanese Plate Greaves,LegsPlate02,exists,Matched an existing item identity.
+Bascinet Bretache,BascinetOpen03,exists,Matched an existing item identity.
+Maille Aventail,BascinetOpen03; BascinetOpen06; BascinetOpen07; BascinetOpen08; BascinetOpen10; BascinetVisor01; BascinetVisor02; BascinetVisor03; BascinetVisor04; BascinetVisor05; BascinetVisor06; BascinetVisor07; BascinetVisorScaring,predicted,Predicted entry from icon mapping. Category=Aventail; material=Maille; coverageId=0; areaM2=0.15 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Maille Coif,CoifMail01,review,Category 'Maille' has no unique coverage mapping.
+Padded Maille Hood,CoifMail02,review,Category 'Maille' has no unique coverage mapping.
+Long-sleeved Hauberk,MailLong01,assigned,Category 'Maille' has no unique coverage mapping.
+Short-sleeved Hauberk,MailLong02,assigned,Category 'Maille' has no unique coverage mapping.
+Hemmed Sleeveless Waffenrock,Waffenrock01; Waffenrock03; WaffenrockScaring,review,Category 'Outer Garment' has no unique coverage mapping.
+Simple Sleeveless Waffenrock,Waffenrock02,review,Category 'Outer Garment' has no unique coverage mapping.
+Ornate Sleeveless Waffenrock,Waffenrock04,review,Category 'Outer Garment' has no unique coverage mapping.
+Tolga Nasal,BascinetOpen06; BascinetOpen09,exists,Matched an existing item identity.
+Short-sleeved Waffenrock,Waffenrock08,review,Category 'Outer Garment' has no unique coverage mapping.
+Knight's Sleeveless Waffenrock,Waffenrock09,review,Category 'Outer Garment' has no unique coverage mapping.
+Tolga Zartyvizor,BascinetOpen07,exists,Matched an existing item identity.
 Milanese Rerebraces,ArmPlate02,review,Category 'Rerebraces' uses multiple materials.
-Milanese Sabatons,LegsPlate02; LegsPlate03; LegsPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Sabatons; material=Plate; coverageId=19; areaM2=0.12 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Milanese Spaulders,ArmPlate02,review,Category 'Spaulders' uses multiple materials.
-Milanese Vambraces,ArmPlate02,review,Category 'Vambraces' uses multiple materials.
-Miner Hood,Hood08,review,No unique category rule matched this name.
-Miner's Cap,Cap19,review,No unique category rule matched this name.
-Miner's Hat,Cap29,review,No unique category rule matched this name.
-Miner's Separate Hose,HoseSeparate05,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Mittens,Gloves02,review,Category 'Gloves' uses multiple materials.
-Narrow Straw Hat,Cap15,review,No unique category rule matched this name.
+Nuremberg Rerebraces,ArmPlate04,review,Category 'Rerebraces' uses multiple materials.
+Tolga Open,BascinetOpen10,exists,Matched an existing item identity.
+Greathelm,BascinetVisorBrunswig,exists,Matched an existing item identity.
+Casual Boots,BootsAnkle01; BootsAnkle03; BootsAnkle05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Magdeburg Rerebraces,ArmPlate05,review,Category 'Rerebraces' uses multiple materials.
+Kuttenberg Rerebraces,ArmPlate06,review,Category 'Rerebraces' uses multiple materials.
+Travel Boots,BootsAnkle02,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Laminar Rerebraces,BrigandineArm01,review,Category 'Rerebraces' uses multiple materials.
+Plain Rerebraces,BrigandineArm02; BrigandineArm03,review,Category 'Rerebraces' uses multiple materials.
+Courtier's Boots,BootsAnkle04,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Silesian Rerebraces,BrigandineArm05,review,Category 'Rerebraces' uses multiple materials.
 Noble Boots,BootsKnee01,exists,Matched an existing item identity.
-Noble Brigandine Cuisses,LegsBrigandine03,exists,Matched an existing item identity.
-Noble Brigandine Gauntlets,Gauntlets04,exists,Matched an existing item identity.
+Riding Boots,BootsKnee03,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Jester Shoes,BootsAnkle06,review,Category 'Shoes' uses multiple materials.
+Simple Shoes,Shoes01,review,Category 'Shoes' uses multiple materials.
+Soft Shoes,Shoes03,review,Category 'Shoes' uses multiple materials.
+Fine Shoes,Shoes04,review,Category 'Shoes' uses multiple materials.
+Pointed Shoes,Shoes05,review,Category 'Shoes' uses multiple materials.
+Milanese Spaulders,ArmPlate02,review,Category 'Spaulders' uses multiple materials.
+Nuremberg Spaulders,ArmPlate04,review,Category 'Spaulders' uses multiple materials.
+High Boots,BootsKnee04,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Magdeburg Spaulders,ArmPlate05,review,Category 'Spaulders' uses multiple materials.
+Kuttenberg Spaulders,ArmPlate06,review,Category 'Spaulders' uses multiple materials.
+Cuman Boots,BootsKnee05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Saxon Spaulders,BrigandineArm05,review,Category 'Spaulders' uses multiple materials.
+Milanese Vambraces,ArmPlate02,review,Category 'Vambraces' uses multiple materials.
+Nuremberg Vambraces,ArmPlate04,review,Category 'Vambraces' uses multiple materials.
+Hunter's Boots,BootsKnee06,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Magdeburg Vambraces,ArmPlate05,review,Category 'Vambraces' uses multiple materials.
+Dagged Brigandine Culets,Brigandine03; Brigandine10; CuirassBrunswig,predicted,Predicted entry from icon mapping. Category=Culets; material=Brigandine; coverageId=0; areaM2=0.12 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Dagged Brigandine Faulds,Brigandine03; Brigandine10; CuirassBrunswig,predicted,Predicted entry from icon mapping. Category=Faulds; material=Brigandine; coverageId=0; areaM2=0.2 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Kuttenberg Vambraces,ArmPlate06,review,Category 'Vambraces' uses multiple materials.
+Laminar Vambraces,BrigandineArm01,review,Category 'Vambraces' uses multiple materials.
+Brigandine Culets,Brigandine05,predicted,Predicted entry from icon mapping. Category=Culets; material=Brigandine; coverageId=0; areaM2=0.12 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Plain Vambraces,BrigandineArm02; BrigandineArm03,review,Category 'Vambraces' uses multiple materials.
+Brigandine Faulds,Brigandine05,predicted,Predicted entry from icon mapping. Category=Faulds; material=Brigandine; coverageId=0; areaM2=0.2 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Silesian Vambraces,BrigandineArm05,review,Category 'Vambraces' uses multiple materials.
+Open Bascinet,BascinetOpen01,assigned,No unique category rule matched this name.
+Rondel Couters,BrigandineArm01,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Old Plate Spaulders,BrigandineArm02,exists,Matched an existing item identity.
+Circle Leaf Couters,BrigandineArm05,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Bell-Shaped Bascinet,BascinetOpen02,assigned,No unique category rule matched this name.
+Bulbed Bascinet,BascinetOpen08,assigned,No unique category rule matched this name.
+Klappvisier Bascinet,BascinetVisor01,assigned,No unique category rule matched this name.
+Hounskull Bascinet,BascinetVisor02; BascinetVisor03; BascinetVisor04; BascinetVisor07; BascinetVisorScaring,assigned,No unique category rule matched this name.
+Spoleto Bascinet,BascinetVisor05,assigned,No unique category rule matched this name.
 Noble Brigandine Spaulders,BrigandineArm06,exists,Matched an existing item identity.
-Noble Bycocket,Cap18,review,No unique category rule matched this name.
-Noble Chaperon,Cap34,review,No unique category rule matched this name.
-Noble Cuirass,Cuirass07,exists,Matched an existing item identity.
-Noble Gloves,Gloves06,review,Category 'Gloves' uses multiple materials.
-Noble Hood,Hood12,review,No unique category rule matched this name.
-Noble Plate Cuisses,LegsPlate03; LegsPlateBrunswig,exists,Matched an existing item identity.
-Noble Plate Greaves,LegsPlate03; LegsPlateBrunswig,exists,Matched an existing item identity.
+Tolga Tolkyvizor,BascinetVisor06,assigned,No unique category rule matched this name.
+Simple Brigandine,Brigandine01,assigned,No unique category rule matched this name.
+Bandit Brigandine,Brigandine02,assigned,No unique category rule matched this name.
+Saxon Brigandine,Brigandine03; CuirassBrunswig,assigned,No unique category rule matched this name.
+Milanese Brigandine,Brigandine05,assigned,No unique category rule matched this name.
+Long Simple Inner Caftan,Caftan01,review,No unique category rule matched this name.
+Long Simple Outer Caftan,Caftan01,review,No unique category rule matched this name.
+Long Lavish Inner Caftan,Caftan02,review,No unique category rule matched this name.
+Long Lavish Outer Caftan,Caftan02,review,No unique category rule matched this name.
+Long Fastened Inner Caftan,Caftan03,review,No unique category rule matched this name.
+Long Fastened Outer Caftan,Caftan03,review,No unique category rule matched this name.
+Long Riding Inner Caftan,Caftan04,review,No unique category rule matched this name.
+Long Riding Outer Caftan,Caftan04,review,No unique category rule matched this name.
+Long Quilted Inner Caftan,Caftan05,review,No unique category rule matched this name.
+Long Quilted Outer Caftan,Caftan05,review,No unique category rule matched this name.
+Round Cap,Cap01,review,No unique category rule matched this name.
+Frilled Cap,Cap02,review,No unique category rule matched this name.
+Felt Cap,Cap03,review,No unique category rule matched this name.
+Wide Straw Hat,Cap04,review,No unique category rule matched this name.
+Baggy Cap,Cap05,review,No unique category rule matched this name.
+Cuman Leather Hat,Cap06,review,No unique category rule matched this name.
+Embroidered Chaperon,Cap07,review,No unique category rule matched this name.
+Burgundian Hat,Cap08,review,No unique category rule matched this name.
+Simple Bycocket,Cap09,review,No unique category rule matched this name.
+Embroidered Bycocket,Cap10; Cap35,review,No unique category rule matched this name.
 Noble Plate Rerebraces,BrigandineArm06,exists,Matched an existing item identity.
 Noble Plate Vambraces,BrigandineArm06,exists,Matched an existing item identity.
-Noble Quilted Hose,LegsPadded03,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Nuremberg Plate Gauntlets,Gauntlets05,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Plate; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Nuremberg Rerebraces,ArmPlate04,review,Category 'Rerebraces' uses multiple materials.
-Nuremberg Spaulders,ArmPlate04,review,Category 'Spaulders' uses multiple materials.
-Nuremberg Vambraces,ArmPlate04,review,Category 'Vambraces' uses multiple materials.
-Old Brigandine Cuisses,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Cuisses; material=Brigandine; coverageId=16; areaM2=0.3 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Old Brigandine Greaves,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Greaves; material=Brigandine; coverageId=18; areaM2=0.28 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Old Plate Spaulders,BrigandineArm02,exists,Matched an existing item identity.
-Old Quilted Hose,LegsPadded02,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Old Straw Hat,Cap32,review,No unique category rule matched this name.
-Open Bascinet,BascinetOpen01,review,No unique category rule matched this name.
-Ornate Sleeveless Waffenrock,Waffenrock04,review,Category 'Outer Garment' has no unique coverage mapping.
-Over-Knee Boots,LegsPadded05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Padded Chausses,LegsPadded01,exists,Matched an existing item identity.
-Padded Coif,CoifSmall01,review,No unique category rule matched this name.
+Work Scarf,Cap11,review,No unique category rule matched this name.
+Wanderer's Hat,Cap12,review,No unique category rule matched this name.
+Tall Cuman Cap,Cap13,review,No unique category rule matched this name.
+Maille Collar Standard,CollarChain01,predicted,Predicted entry from icon mapping. Category=Collar; material=Maille; coverageId=3; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Feathered Bycocket,Cap14,review,No unique category rule matched this name.
+Maille Collar Mantle,CollarChain02,predicted,Predicted entry from icon mapping. Category=Collar; material=Maille; coverageId=3; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
 Padded Collar,CollarPadded01,exists,Matched an existing item identity.
-Padded Maille Hood,CoifMail02,review,Category 'Maille' has no unique coverage mapping.
-Plackart + Brigandine,Cuirass09,review,No unique category rule matched this name.
-Plague Mask,PlagueSuit,review,No unique category rule matched this name.
-Plain Rerebraces,BrigandineArm02; BrigandineArm03,review,Category 'Rerebraces' uses multiple materials.
-Plain Vambraces,BrigandineArm02; BrigandineArm03,review,Category 'Vambraces' uses multiple materials.
-Plate Couters,ArmPlate03,exists,Matched an existing item identity.
-Plate Couters (with rondel),ArmPlate01,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Smooth Breastplate,Cuirass01,exists,Matched an existing item identity.
+Magdeburg Cuirass,Cuirass02,exists,Matched an existing item identity.
 Plate Culets,Cuirass02; Cuirass03; Cuirass07; Cuirass09; Cuirass10,predicted,Predicted entry from icon mapping. Category=Culets; material=Plate; coverageId=0; areaM2=0.12 (category median); Material inferred from the item name. Style/tier inferred from name when available.
 Plate Faulds,Cuirass02; Cuirass03; Cuirass07; Cuirass09; Cuirass10,predicted,Predicted entry from icon mapping. Category=Faulds; material=Plate; coverageId=0; areaM2=0.2 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Pointed Shoes,Shoes05,review,Category 'Shoes' uses multiple materials.
-Pointed Tall Kettle Hat,KettleHat07,review,No unique category rule matched this name.
-Ribboned Straw Hat,Cap31,review,No unique category rule matched this name.
-Riding Boots,BootsKnee03,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Riding Gloves,Gloves05; Gloves07,review,Category 'Gloves' uses multiple materials.
-Rondel Couters,BrigandineArm01,predicted,Predicted entry from icon mapping. Category=Couters; material=Plate; coverageId=10; areaM2=0.06 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Round Cap,Cap01,review,No unique category rule matched this name.
-Rounded Kettle Hat,KettleHat09,review,No unique category rule matched this name.
-Rowel Spurs,Spurs01,predicted,Predicted entry from icon mapping. Category=Spurs; material=Leather; coverageId=19; areaM2=0.02 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Rusted Smooth Cuirass,Cuirass06,review,Category 'Cuirass' uses multiple materials.
-Saxon Brigandine,Brigandine03; CuirassBrunswig,review,No unique category rule matched this name.
-Saxon Kettle Hat,KettleHat08,review,No unique category rule matched this name.
-Saxon Plate Cuisses,LegsPlate04; LegsPlate05,exists,Matched an existing item identity.
-Saxon Plate Greaves,LegsBrigandine03; LegsPlate05,exists,Matched an existing item identity.
-Saxon Spaulders,BrigandineArm05,review,Category 'Spaulders' uses multiple materials.
-Scalecap Skullcap,SkullCap03,review,No unique category rule matched this name.
-Servant Hood,Hood11,review,No unique category rule matched this name.
-Short Inner Aketon,GambesonShort04,review,No unique category rule matched this name.
-Short Inner Doublet,GambesonShort01,review,No unique category rule matched this name.
-Short Inner Gambeson,GambesonShort02,review,No unique category rule matched this name.
-Short Inner Pourpoint,GambesonShort03,review,No unique category rule matched this name.
-Short Outer Aketon,GambesonShort04,review,No unique category rule matched this name.
-Short Outer Doublet,GambesonShort01,review,No unique category rule matched this name.
-Short Outer Pourpoint,GambesonShort03,review,No unique category rule matched this name.
-Short-sleeved Haubergon,MailShort02,review,No unique category rule matched this name.
-Short-sleeved Hauberk,MailLong02,review,Category 'Maille' has no unique coverage mapping.
-Short-sleeved Long Tunic,TunicLong04,review,No unique category rule matched this name.
-Short-sleeved Long Tunic with Apron,TunicLong03,review,No unique category rule matched this name.
-Short-sleeved Short Tunic,TunicShort06,review,No unique category rule matched this name.
-Short-sleeved Short Tunic with Apron,TunicShort05,review,No unique category rule matched this name.
-Short-sleeved Waffenrock,Waffenrock08,review,Category 'Outer Garment' has no unique coverage mapping.
-Silesian Brigandine Cuisses,LegsBrigandine04,exists,Matched an existing item identity.
-Silesian Brigandine Gauntlets,Gauntlets08,exists,Matched an existing item identity.
+Milanese Cuirass,Cuirass03,exists,Matched an existing item identity.
+Narrow Straw Hat,Cap15,review,No unique category rule matched this name.
+Headscarf,Cap16,review,No unique category rule matched this name.
+Bohemian Cap,Cap17,review,No unique category rule matched this name.
+Noble Cuirass,Cuirass07,exists,Matched an existing item identity.
+Kastenbrust,Cuirass08,exists,Matched an existing item identity.
+Kuttenberg Cuirass,Cuirass10,exists,Matched an existing item identity.
+Hourglass Plate Gauntlets,Gauntlets01,exists,Matched an existing item identity.
+Noble Bycocket,Cap18,review,No unique category rule matched this name.
+Milanese Plate Gauntlets,Gauntlets02,exists,Matched an existing item identity.
+Miner's Cap,Cap19,review,No unique category rule matched this name.
 Silesian Cap,Cap21,review,No unique category rule matched this name.
-Silesian Rerebraces,BrigandineArm05,review,Category 'Rerebraces' uses multiple materials.
-Silesian Vambraces,BrigandineArm05,review,Category 'Vambraces' uses multiple materials.
-Simple Brigandine,Brigandine01,review,No unique category rule matched this name.
-Simple Bycocket,Cap09,review,No unique category rule matched this name.
+Brooched Chaperon,Cap22,review,No unique category rule matched this name.
+Burgher Bycocket,Cap23,review,No unique category rule matched this name.
+Long Bycocket,Cap24,review,No unique category rule matched this name.
+Maille Gauntlets,Gauntlets03,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Maille; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
 Simple Chaperon,Cap25,review,No unique category rule matched this name.
-Simple Coif,CoifCap01,review,No unique category rule matched this name.
-Simple Hood,Hood01; HoodGodwin,review,No unique category rule matched this name.
-Simple Kettle Hat,KettleHat01,review,No unique category rule matched this name.
-Simple Separate Hose,HoseSeparate01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
-Simple Shoes,Shoes01,review,Category 'Shoes' uses multiple materials.
-Simple Sleeveless Waffenrock,Waffenrock02,review,Category 'Outer Garment' has no unique coverage mapping.
-Smooth Breastplate,Cuirass01,exists,Matched an existing item identity.
-Smooth Cuirass,Brigandine10,review,Category 'Cuirass' uses multiple materials.
-Soft Shoes,Shoes03,review,Category 'Shoes' uses multiple materials.
-Spined Kettle Hat,KettleHat03,review,No unique category rule matched this name.
-Spoleto Bascinet,BascinetVisor05,review,No unique category rule matched this name.
-Tall Cuman Cap,Cap13,review,No unique category rule matched this name.
-Tall Kettle Hat,KettleHat06,review,No unique category rule matched this name.
-Tolga Nasal,BascinetOpen06; BascinetOpen09,exists,Matched an existing item identity.
-Tolga Open,BascinetOpen10,exists,Matched an existing item identity.
-Tolga Tolkyvizor,BascinetVisor06,review,No unique category rule matched this name.
-Tolga Zartyvizor,BascinetOpen07,exists,Matched an existing item identity.
-Tournament Padded Hood,CoifLarge01,review,No unique category rule matched this name.
-Travel Boots,BootsAnkle02,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
-Wanderer's Hat,Cap12,review,No unique category rule matched this name.
-Wanderer's Hood,Hood07,review,No unique category rule matched this name.
+Fur-lined Hat,Cap26,review,No unique category rule matched this name.
+Noble Brigandine Gauntlets,Gauntlets04,exists,Matched an existing item identity.
+Nuremberg Plate Gauntlets,Gauntlets05,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Plate; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Silesian Brigandine Gauntlets,Gauntlets08,exists,Matched an existing item identity.
+Meissen Plate Gauntlets,GauntletsBrunswig,predicted,Predicted entry from icon mapping. Category=Gauntlets; material=Plate; coverageId=12; areaM2=0.08 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Felt Hat,Cap27,review,No unique category rule matched this name.
+Judenhut,Cap28,review,No unique category rule matched this name.
+Joined Hose,HoseJoined01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Miner's Hat,Cap29,review,No unique category rule matched this name.
 Wide Brimmed Hat,Cap30; CapLegate,review,No unique category rule matched this name.
-Wide Straw Hat,Cap04,review,No unique category rule matched this name.
-Work Scarf,Cap11,review,No unique category rule matched this name.
+Courtier's Joined Hose,HoseJoined02,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Loose Hose,HoseLoose01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Simple Separate Hose,HoseSeparate01,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Beggar's Separate Hose,HoseSeparate04,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Miner's Separate Hose,HoseSeparate05,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Concave Plate Poleyns,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Ribboned Straw Hat,Cap31,review,No unique category rule matched this name.
+Old Straw Hat,Cap32,review,No unique category rule matched this name.
+Courtier's Bycocket,Cap33,review,No unique category rule matched this name.
+Old Brigandine Cuisses,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Cuisses; material=Brigandine; coverageId=16; areaM2=0.3 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Old Brigandine Greaves,LegsBrigandine01,predicted,Predicted entry from icon mapping. Category=Greaves; material=Brigandine; coverageId=18; areaM2=0.28 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Noble Brigandine Cuisses,LegsBrigandine03,exists,Matched an existing item identity.
+Flat Plate Poleyns,LegsBrigandine03; LegsBrigandine04; LegsPlate05,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Noble Chaperon,Cap34,review,No unique category rule matched this name.
+Simple Coif,CoifCap01,review,No unique category rule matched this name.
+Tournament Padded Hood,CoifLarge01,review,No unique category rule matched this name.
+Saxon Plate Greaves,LegsBrigandine03; LegsPlate05,exists,Matched an existing item identity.
+Silesian Brigandine Cuisses,LegsBrigandine04,exists,Matched an existing item identity.
+Battle Padded Hood,CoifLarge02,review,No unique category rule matched this name.
+Bavarian Plate Greaves,LegsBrigandine04; LegsPlate01,exists,Matched an existing item identity.
+Padded Coif,CoifSmall01,review,No unique category rule matched this name.
+Crude Padded Coif,CoifSmall02,review,No unique category rule matched this name.
+Battle Padded Coif,CoifSmall03,review,No unique category rule matched this name.
+Plackart + Brigandine,Cuirass09,review,No unique category rule matched this name.
+Long Simple Inner Gambeson,GambesonLong01; GambesonLongGodwin,review,No unique category rule matched this name.
+Padded Chausses,LegsPadded01,exists,Matched an existing item identity.
+Old Quilted Hose,LegsPadded02,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Noble Quilted Hose,LegsPadded03,predicted,Predicted entry from icon mapping. Category=Lower Garment; material=Cloth; coverageId=13; areaM2=0.7 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Over-Knee Boots,LegsPadded05,predicted,Predicted entry from icon mapping. Category=Shoes; material=Leather; coverageId=19; areaM2=0.105 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Long Outer Pourpoint,GambesonLong03,review,No unique category rule matched this name.
+Long Inner Pourpoint,GambesonLong03; GambesonLong05,review,No unique category rule matched this name.
+Long Noble Inner Gambeson,GambesonLong04,review,No unique category rule matched this name.
+Bavarian Plate Cuisses,LegsPlate01,exists,Matched an existing item identity.
+Short Inner Doublet,GambesonShort01,review,No unique category rule matched this name.
+Bavarian Sabatons,LegsPlate01,predicted,Predicted entry from icon mapping. Category=Sabatons; material=Plate; coverageId=19; areaM2=0.12 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Short Outer Doublet,GambesonShort01,review,No unique category rule matched this name.
+Short Inner Gambeson,GambesonShort02,review,No unique category rule matched this name.
+Bollock Plate Poleyns,LegsPlate01; LegsPlate02; LegsPlate07; LegsPlate08; LegsPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Short Inner Pourpoint,GambesonShort03,review,No unique category rule matched this name.
+Short Outer Pourpoint,GambesonShort03,review,No unique category rule matched this name.
+Short Inner Aketon,GambesonShort04,review,No unique category rule matched this name.
+Milanese Plate Cuisses,LegsPlate02,exists,Matched an existing item identity.
+Milanese Plate Greaves,LegsPlate02,exists,Matched an existing item identity.
+Short Outer Aketon,GambesonShort04,review,No unique category rule matched this name.
+Simple Hood,Hood01; HoodGodwin,review,No unique category rule matched this name.
+Courtier's Hood,Hood02,review,No unique category rule matched this name.
+Brocaded Hood,Hood03; Hood13,review,No unique category rule matched this name.
+Beggar's Hood,Hood04,review,No unique category rule matched this name.
+Burgher Hood,Hood05,review,No unique category rule matched this name.
+Embroidered Hood,Hood06,review,No unique category rule matched this name.
+Wanderer's Hood,Hood07,review,No unique category rule matched this name.
+Miner Hood,Hood08,review,No unique category rule matched this name.
+Cleric Hood,Hood09,review,No unique category rule matched this name.
+Servant Hood,Hood11,review,No unique category rule matched this name.
+Noble Hood,Hood12,review,No unique category rule matched this name.
+Legate's Hood,HoodLegate,review,No unique category rule matched this name.
+Simple Kettle Hat,KettleHat01,review,No unique category rule matched this name.
+Composite Kettle Hat,KettleHat02,review,No unique category rule matched this name.
+Spined Kettle Hat,KettleHat03,review,No unique category rule matched this name.
+Beaked Kettle Hat,KettleHat04,review,No unique category rule matched this name.
+Milanese Sabatons,LegsPlate02; LegsPlate03; LegsPlateBrunswig,predicted,Predicted entry from icon mapping. Category=Sabatons; material=Plate; coverageId=19; areaM2=0.12 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Convex Plate Poleyns,LegsPlate03; LegsPlate04; LegsPlate06,predicted,Predicted entry from icon mapping. Category=Polyens; material=Plate; coverageId=17; areaM2=0.05 (category median); Material inferred from the item name. Style/tier inferred from name when available.
+Bell-Shaped Kettle Hat,KettleHat05,review,No unique category rule matched this name.
+Tall Kettle Hat,KettleHat06,review,No unique category rule matched this name.
+Pointed Tall Kettle Hat,KettleHat07,review,No unique category rule matched this name.
+Saxon Kettle Hat,KettleHat08,review,No unique category rule matched this name.
+Rounded Kettle Hat,KettleHat09,review,No unique category rule matched this name.
+Long-sleeved Haubergon,MailShort01,review,No unique category rule matched this name.
+Short-sleeved Haubergon,MailShort02,review,No unique category rule matched this name.
+Plague Mask,PlagueSuit,review,No unique category rule matched this name.
+Mended Skullcap,SkullCap01,review,No unique category rule matched this name.
+Noble Plate Cuisses,LegsPlate03; LegsPlateBrunswig,exists,Matched an existing item identity.
+Cervelliere Skullcap,SkullCap02,review,No unique category rule matched this name.
+Scalecap Skullcap,SkullCap03,review,No unique category rule matched this name.
+Noble Plate Greaves,LegsPlate03; LegsPlateBrunswig,exists,Matched an existing item identity.
+Cervelliere with rondels,SkullCap04,review,No unique category rule matched this name.
+Long-sleeved Long Tunic,TunicLong01,review,No unique category rule matched this name.
+Long-sleeved Long Tunic with Apron,TunicLong02,review,No unique category rule matched this name.
+Short-sleeved Long Tunic with Apron,TunicLong03,review,No unique category rule matched this name.
+Short-sleeved Long Tunic,TunicLong04,review,No unique category rule matched this name.
+Long-sleeved Ragged Short Tunic,TunicLong05; TunicShort07,review,No unique category rule matched this name.
+Saxon Plate Cuisses,LegsPlate04; LegsPlate05,exists,Matched an existing item identity.
+Kuttenberg Plate Cuisses,LegsPlate08,exists,Matched an existing item identity.
+Long-sleeved Short Tunic,TunicShort01; TunicShort03,review,No unique category rule matched this name.
+Kuttenberg Plate Greaves,LegsPlate08,exists,Matched an existing item identity.
+Bunched-sleeved Short Tunic,TunicShort02,review,No unique category rule matched this name.
+Rowel Spurs,Spurs01,predicted,Predicted entry from icon mapping. Category=Spurs; material=Leather; coverageId=19; areaM2=0.02 (category median); Material inferred from the only material used in this category. Style/tier inferred from name when available.
+Long-sleeved Pourpointed Short Tunic,TunicShort04,review,No unique category rule matched this name.
+Short-sleeved Short Tunic with Apron,TunicShort05,review,No unique category rule matched this name.
+Short-sleeved Short Tunic,TunicShort06,review,No unique category rule matched this name.
+Long-sleeved Fine Short Tunic,TunicShort08,review,No unique category rule matched this name.
+Legate's Tunic,TunicShortLegate,review,No unique category rule matched this name.
