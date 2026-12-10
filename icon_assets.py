@@ -1,7 +1,5 @@
 import csv
-import math
 import re
-import shutil
 import sqlite3
 import statistics
 from pathlib import Path
@@ -129,7 +127,6 @@ def _infer_material(name, description, icon_ids, category):
 def _infer_coverage(
     name,
     description,
-    icon_ids,
     category,
     category_id,
     profiles,
@@ -353,7 +350,6 @@ def analyze_database_icon_import(database_path, mapping_path):
                 coverage_id, new_coverage = _infer_coverage(
                     name,
                     mapping["description"],
-                    mapping["icon_ids"],
                     category,
                     categories[category],
                     category_profiles,
@@ -599,18 +595,18 @@ def _item_parts(database_path):
                     (colour_id, _rgb_to_lab(tuple(bytes.fromhex(hexcode))))
                 )
         coverage_parts = {}
-        for coverage_id, body_part_id, sort_order in connection.execute(
+        for coverage_id, body_part_id in connection.execute(
             """
-            SELECT ic.coverageId, ic.bodyPartId, bp.sortOrder
+            SELECT ic.coverageId, ic.bodyPartId
             FROM ItemCoverage ic JOIN BodyPart bp ON bp.bodyPartId = ic.bodyPartId
             ORDER BY bp.sortOrder
             """
         ):
             coverage_parts.setdefault(coverage_id, []).append(body_part_id)
         category_parts = {}
-        for category_id, body_part_id, sort_order in connection.execute(
+        for category_id, body_part_id in connection.execute(
             """
-            SELECT cc.categoryId, bp.bodyPartId, bp.sortOrder
+            SELECT cc.categoryId, bp.bodyPartId
             FROM CategoryCoverage cc JOIN BodyPart bp ON bp.bodyPartId = cc.bodyPartId
             ORDER BY bp.sortOrder
             """

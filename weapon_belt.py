@@ -252,11 +252,19 @@ class WeaponBeltPanel:
         self.item_tree.column("reach", width=70, anchor="e")
         self.item_tree.column("weight", width=70, anchor="e")
         self.search_var = tk.StringVar()
-        ttk.Entry(catalogue, textvariable=self.search_var).grid(
+        search_bar = ttk.Frame(catalogue, style="Panel.TFrame")
+        search_bar.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 4))
+        search_bar.columnconfigure(1, weight=1)
+        ttk.Label(search_bar, text="Search", style="Muted.TLabel").grid(
             row=0,
             column=0,
-            sticky="new",
-            pady=(0, 4),
+            sticky="w",
+            padx=(0, 8),
+        )
+        ttk.Entry(search_bar, textvariable=self.search_var).grid(
+            row=0,
+            column=1,
+            sticky="ew",
         )
         self.search_var.trace_add("write", self._render_items)
         self._sort_state = {}
@@ -289,9 +297,14 @@ class WeaponBeltPanel:
             text="EQUIPPED WEAPON & BELT SLOTS",
             style="Muted.TLabel",
         ).grid(row=0, column=0, columnspan=2, sticky="w", pady=(0, 6))
+        ttk.Label(
+            slots_frame,
+            text="Drag an item here or choose it from the dropdown.",
+            style="Muted.TLabel",
+        ).grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 6))
         self.slot_vars = {}
         self.slot_options = {}
-        for row, slot in enumerate(WEAPON_BELT_SLOTS, start=1):
+        for row, slot in enumerate(WEAPON_BELT_SLOTS, start=2):
             variable = tk.StringVar()
             combo = ttk.Combobox(
                 slots_frame,
@@ -304,11 +317,13 @@ class WeaponBeltPanel:
                 "<<ComboboxSelected>>",
                 partial(self._on_slot_changed, slot["id"]),
             )
-            ttk.Label(
+            slot_label = ttk.Label(
                 slots_frame,
                 text=slot["label"],
                 style="Panel.TLabel",
-            ).grid(row=row, column=0, sticky="w", padx=(0, 8))
+            )
+            slot_label.slot_id = slot["id"]
+            slot_label.grid(row=row, column=0, sticky="w", padx=(0, 8))
             self.slot_vars[slot["id"]] = variable
             compatible = [
                 item for item in WEAPON_BELT_ITEMS
@@ -384,15 +399,12 @@ class WeaponBeltPanel:
         if self.drag_item_id:
             self.item_tree.selection_set(self.drag_item_id)
 
-    def _finish_drag(self, _event):
+    def _finish_drag(self, event):
         item_id = getattr(self, "drag_item_id", None)
         self.drag_item_id = None
         if item_id is None:
             return
-        target = self.frame.winfo_containing(
-            self.frame.winfo_pointerx(),
-            self.frame.winfo_pointery(),
-        )
+        target = self.frame.winfo_containing(event.x_root, event.y_root)
         while target is not None and not hasattr(target, "slot_id"):
             target = getattr(target, "master", None)
         if target is not None:

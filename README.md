@@ -20,8 +20,13 @@ Database-ID icons use
 looks these up before the older root-level `itemid-colourid.webp` images and
 KCD2-style source folders. The full body-part ID table and naming scheme are
 documented in [`icons/README.md`](icons/README.md). Original KCD2 WebPs remain
-under their existing folders. Run `generate_database_icon_assets()` from
-`icon_assets.py` to copy the mapped source icon whose average visible colour is
+under their existing folders. To generate missing copies, run:
+
+```sh
+python -c "from icon_assets import generate_database_icon_assets; generate_database_icon_assets('db/KCD3item.db', 'icons/iconid2.csv', 'icons')"
+```
+
+The generator copies the mapped source icon whose average visible colour is
 closest to each item's available database colour. Generated icons are 64x64;
 existing files are preserved by default.
 
