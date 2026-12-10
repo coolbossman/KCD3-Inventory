@@ -4,7 +4,7 @@ import sqlite3
 import statistics
 from pathlib import Path
 
-from icon_mapping import load_icon_name_mappings, normalize_item_name
+from Code.icon_mapping import load_icon_name_mappings, normalize_item_name
 
 
 CATEGORY_RULES = (

@@ -2,10 +2,10 @@ import sqlite3
 import tkinter as tk
 from tkinter import messagebox
 
-from app_paths import IS_FROZEN
-from app_settings import load_settings
-from inventory_data import load_body_parts, load_item_stats
-from inventory_gui import InventoryApp, configure_theme
+from Code.app_paths import IS_FROZEN
+from Code.app_settings import load_settings
+from Code.inventory_data import load_body_parts, load_item_stats
+from Code.inventory_gui import InventoryApp, configure_theme
 
 
 def main():
@@ -28,7 +28,7 @@ def main():
             "db/itemUID.json.gz."
             if IS_FROZEN
             else "Regenerate the item stats with `recreate_stats_table()` in "
-            "readDB.py and install PyArrow and Pillow."
+            "Code/readDB.py and install PyArrow and Pillow."
         )
         messagebox.showerror(
             "Could not load wardrobe data",

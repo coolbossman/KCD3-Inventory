@@ -2,12 +2,12 @@ import sqlite3
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from app_paths import APP_DIRECTORY, IS_FROZEN
-from icon_assets import (
+from Code.app_paths import APP_DIRECTORY, IS_FROZEN
+from Code.icon_assets import (
     analyze_database_icon_import,
     write_database_icon_report,
 )
-from inventory_data import DATABASE_PATH, recreate_stats_table
+from Code.inventory_data import DATABASE_PATH, recreate_stats_table
 
 
 SOURCE_MAPPING_PATH = APP_DIRECTORY / "icons" / "iconid2.csv"

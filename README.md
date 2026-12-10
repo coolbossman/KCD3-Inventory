@@ -2,9 +2,9 @@
 
 ## Running the wardrobe GUI
 
-Run `python KCD3Game.py` from this folder to open the dress-up inventory. The code
-is split between `KCD3Game.py` (launcher), `inventory_gui.py` (Tkinter interface),
-and `inventory_data.py` (SQLite and parquet loading).
+Run `python KCD3Game.py` from this folder to open the dress-up inventory. The
+launcher is in the project root; the other wardrobe modules and build scripts
+are in [`Code/`](Code).
 
 Click a body slot to filter the item list to compatible items, then search within
 those results. Click the selected slot again or use **Show all items** to return
@@ -23,7 +23,7 @@ documented in [`icons/README.md`](icons/README.md). Original KCD2 WebPs remain
 under their existing folders. To generate missing copies, run:
 
 ```sh
-python -c "from icon_assets import generate_database_icon_assets; generate_database_icon_assets('db/KCD3item.db', 'icons/iconid2.csv', 'icons')"
+python -c "from Code.icon_assets import generate_database_icon_assets; generate_database_icon_assets('db/KCD3item.db', 'icons/iconid2.csv', 'icons')"
 ```
 
 The generator copies the mapped source icon whose average visible colour is
@@ -58,7 +58,7 @@ dependencies, and run the cross-platform build script:
 
 ```sh
 python -m pip install -r requirements-build.txt
-python build.py
+python -m Code.build
 ```
 
 The script creates a one-folder application and an archive under `dist/`:
@@ -135,7 +135,7 @@ parent is equipped. Removing a parent removes its attached dependents.
 
 The source GUI reads `db/KCD3item.db` and `db/itemUID.parquet`. To generate or
 refresh the stats parquet from this project folder, run
-`python -c "from readDB import recreate_stats_table; recreate_stats_table()"`.
+`python -c "from Code.readDB import recreate_stats_table; recreate_stats_table()"`.
 The source GUI requires PyArrow and Pillow; the stats generator additionally
 requires pandas. These build dependencies are not needed to run the packaged
 application. Packaged Dev Mode uses the built-in stats calculator and does not

@@ -5,7 +5,7 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from app_paths import APP_DIRECTORY, IS_FROZEN
+from Code.app_paths import APP_DIRECTORY, IS_FROZEN
 
 DATABASE_PATH = APP_DIRECTORY / "db" / "KCD3item.db"
 STATS_PATH = APP_DIRECTORY / "db" / "itemUID.parquet"

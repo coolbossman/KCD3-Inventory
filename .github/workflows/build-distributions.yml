@@ -37,7 +37,7 @@ jobs:
         run: python -c "import tkinter; print(tkinter.TkVersion)"
 
       - name: Build distributable
-        run: python build.py
+        run: python -m Code.build
 
       - name: Upload distributable
         uses: actions/upload-artifact@v4

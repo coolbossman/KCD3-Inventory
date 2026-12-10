@@ -4,7 +4,7 @@ import sqlite3
 import statistics
 from pathlib import Path
 
-from icon_mapping import load_icon_mapping_records, normalize_item_name
+from Code.icon_mapping import load_icon_mapping_records, normalize_item_name
 
 
 DATABASE_ICON_DIRECTORY = "by_id"

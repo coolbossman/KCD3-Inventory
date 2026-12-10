@@ -7,14 +7,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-from inventory_data import (
+from Code.inventory_data import (
     PACKAGED_STATS_PATH,
     PACKAGED_STATS_VERSION,
     STAT_COLUMNS,
 )
-from icon_mapping import write_icon_name_map
+from Code.icon_mapping import write_icon_name_map
 
-ROOT_DIRECTORY = Path(__file__).resolve().parent
+ROOT_DIRECTORY = Path(__file__).resolve().parent.parent
 APP_NAME = "KCD3Wardrobe"
 DATA_DIRECTORIES = ("outfits",)
 DATABASE_FILENAME = "KCD3item.db"
@@ -164,6 +164,8 @@ def main():
         str(work_directory),
         "--specpath",
         str(spec_directory),
+        "--paths",
+        str(ROOT_DIRECTORY),
         "--hidden-import",
         "PIL.WebPImagePlugin",
         "--exclude-module",

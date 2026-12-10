@@ -3,7 +3,7 @@
 !/.github/workflows/
 !/.github/workflows/*.yml
 __**/
-*.png
+*.csv
 inventory-gui/
 build/
 dist/

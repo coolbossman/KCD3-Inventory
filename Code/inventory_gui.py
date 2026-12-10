@@ -8,18 +8,18 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageColor, ImageDraw, ImageOps, ImageTk
 
-from app_paths import APP_DIRECTORY
-from app_settings import DEFAULT_SETTINGS, save_settings
-from icon_mapping import (
+from Code.app_paths import APP_DIRECTORY
+from Code.app_settings import DEFAULT_SETTINGS, save_settings
+from Code.icon_mapping import (
     MAPPING_VERSION,
     load_icon_name_mappings,
 )
-from inventory_data import (
+from Code.inventory_data import (
     DATABASE_PATH,
     load_item_stats,
     search_items,
 )
-from weapon_belt import (
+from Code.weapon_belt import (
     WeaponBeltPanel,
     validate_weapon_belt_loadout,
 )
@@ -581,12 +581,12 @@ class InventoryApp:
         dialog.grab_set()
 
     def _open_item_editor(self):
-        from developer_ui import ItemEditorWindow
+        from Code.developer_ui import ItemEditorWindow
 
         ItemEditorWindow(self.root, self._refresh_after_database_edit)
 
     def _open_icon_mapping_review(self):
-        from developer_ui import IconMappingReviewWindow
+        from Code.developer_ui import IconMappingReviewWindow
 
         IconMappingReviewWindow(self.root)
 

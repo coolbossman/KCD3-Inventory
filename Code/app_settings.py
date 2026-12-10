@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from app_paths import APP_DIRECTORY
+from Code.app_paths import APP_DIRECTORY
 
 
 SETTINGS_PATH = APP_DIRECTORY / "settings.json"
