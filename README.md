@@ -1,4 +1,4 @@
-í# KCD Armour & Clothing – relational database
+# KCD Armour & Clothing – relational database
 
 ## Running the wardrobe GUI
 
@@ -93,14 +93,7 @@ Changing settings requires restarting the application. Developer tools are
 hidden unless Dev Mode is enabled.
 
 Dev Mode adds an item editor for creating, editing, and deleting rows in the
-SQLite `Item` table. It also lets you create `ParentItem` groups. Saves are held
-in a local database transaction while the editor is open; closing the editor
-commits the changes and regenerates stats once. The mapping review reads `icons/iconid2.csv` (falling back to `iconid.csv` when
-the newer file is absent) and reports names that exist, have estimated rows, or
-need review. Imported estimates are marked in `ItemEstimate` with notes about
-inferred category, material, coverage, and area. These are predictions, not
-authoritative game data. Items whose category or coverage cannot be determined
-are left for review rather than inserted with guesses.
+SQLite `Item` table. It also lets you create `ParentItem` groups.
 
 The five **Outfit** buttons switch between independent armour, weapon, and belt
 loadouts in the editor. Use **Save to file...** and **Load from file...** to export or
